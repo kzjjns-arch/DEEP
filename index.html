@@ -1,0 +1,3802 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE ABYSSAL DESCENT 3D — Capsule-07</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+    :root {
+      --bg: #020508;
+      --panel: #0b1319;
+      --panel-border: #1b2c38;
+      --crt-green: #38f288;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --cyan: #38bdf8;
+      --text: #d7e5ee;
+      --muted: #6f8899;
+    }
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #050d12 0%, #010305 100%);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: linear-gradient(180deg, #0a1218 0%, #050a0e 100%);
+      border-bottom: 1px solid var(--panel-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .top-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(12, 22, 30, 0.92);
+      border: 1px solid #1a2d3a;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    .metric-label { color: var(--muted); font-size: 10px; letter-spacing: 0.05em; }
+    .metric-val { font-weight: 700; color: var(--cyan); }
+    .metric-val.warn { color: var(--warn); }
+    .metric-val.danger { color: var(--danger); animation: pulseText 0.6s infinite alternate; }
+
+    @keyframes pulseText { from { opacity: 1; } to { opacity: 0.45; } }
+
+    .icon-btn {
+      background: #101e29;
+      border: 1px solid #243b4d;
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: #172b3a; }
+    .icon-btn.active { border-color: var(--warn); color: var(--warn); }
+
+    .cockpit {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      gap: 10px;
+      padding: 10px;
+      min-height: 0;
+      position: relative;
+    }
+
+    @media (max-width: 720px) {
+      .cockpit {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+        padding: 6px;
+        gap: 6px;
+      }
+    }
+
+    .console-panel {
+      background: linear-gradient(180deg, #0b141b 0%, #050a0e 100%);
+      border: 2px solid #182833;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.85);
+      z-index: 10;
+    }
+
+    @media (max-width: 720px) {
+      .console-panel {
+        order: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px;
+        gap: 6px;
+      }
+    }
+
+    .monitor-box {
+      background: #020705;
+      border: 2px solid #182a32;
+      border-radius: 8px;
+      padding: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .monitor-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      letter-spacing: 0.08em;
+    }
+
+    .crt-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #020806;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #132a20;
+    }
+
+    .sonar-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 125px;
+      margin: 0 auto;
+      background: #020a06;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #133122;
+    }
+
+    @media (max-width: 720px) {
+      .top-bar { padding: 5px 8px; font-size: 10.5px; }
+      .top-metrics { gap: 4px; }
+      .metric-pill { padding: 3px 5px; gap: 3px; }
+      .monitor-box { width: 48%; padding: 4px; }
+      .sonar-wrap { max-height: 70px; }
+      .crt-wrap { aspect-ratio: 16 / 9; max-height: 70px; }
+      .ctrl-btn { min-height: 42px; padding: 5px 3px; font-size: 10.5px; }
+      .fog-hud { font-size: 10px; padding: 4px 10px; max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+      .radio-box { font-size: 12px; padding: 8px 10px; bottom: 8px; }
+    }
+
+    canvas.sub-canvas { display: block; width: 100%; height: 100%; }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0px,
+        rgba(0,0,0,0) 2px,
+        rgba(0,0,0,0.3) 3px,
+        rgba(0,0,0,0.3) 4px
+      );
+      pointer-events: none;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    @media (max-width: 720px) {
+      .controls-grid { width: 100%; grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .ctrl-btn {
+      background: #0d1a24;
+      border: 1px solid #223b4d;
+      color: var(--text);
+      padding: 7px 5px;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.12s ease;
+    }
+    .ctrl-btn:hover { background: #142735; }
+    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn .key-hint { font-size: 9px; color: var(--muted); font-weight: 400; }
+    .ctrl-btn.on-cyan {
+      background: rgba(14, 116, 144, 0.35);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .ctrl-btn.on-green {
+      background: rgba(21, 128, 61, 0.32);
+      border-color: var(--crt-green);
+      color: #dcfce7;
+      box-shadow: 0 0 12px rgba(56, 242, 136, 0.2);
+    }
+    .ctrl-btn.on-warn {
+      background: rgba(180, 83, 9, 0.35);
+      border-color: var(--warn);
+      color: #fef3c7;
+    }
+    .ctrl-btn.on-danger {
+      background: rgba(185, 28, 28, 0.4);
+      border-color: var(--danger);
+      color: #fecaca;
+      animation: pulseText 0.6s infinite alternate;
+    }
+
+    .viewport-frame {
+      position: relative;
+      background: #010305;
+      border: 3px solid #15232d;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.98), 0 10px 30px rgba(0,0,0,0.8);
+      min-height: 0;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #mainCanvas, #glassCanvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #glassCanvas { pointer-events: none; z-index: 5; }
+
+    .fog-hud {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(4, 9, 14, 0.84);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      white-space: nowrap;
+      z-index: 8;
+    }
+    .fog-hud.visible { opacity: 1; }
+
+    .radio-box {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 560px);
+      background: rgba(3, 8, 12, 0.9);
+      border: 1px solid #264357;
+      border-left: 4px solid var(--crt-green);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2f1f8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      z-index: 9;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+    }
+    .radio-box.visible { opacity: 1; }
+    .radio-box.alert { border-left-color: var(--danger); }
+    .radio-sender {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--crt-green);
+      margin-bottom: 3px;
+    }
+    .radio-box.alert .radio-sender { color: var(--danger); }
+
+    .psychic-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 28%, rgba(150, 5, 18, 0.85) 100%);
+      box-shadow: inset 0 0 110px rgba(220, 15, 35, 0.95);
+      z-index: 7;
+      transition: opacity 0.08s;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(1, 4, 7, 0.9);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+    }
+    .modal-overlay.hidden { display: none; }
+
+    .modal-card {
+      width: min(100%, 500px);
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0b151d 0%, #050b10 100%);
+      border: 1px solid #223b4d;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.95);
+    }
+
+    .modal-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal-badge.danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .modal-badge.success {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .modal-title { margin: 0 0 8px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+    .modal-desc { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: #b4c8d6; }
+
+    .guide-list {
+      text-align: left;
+      background: rgba(2, 6, 10, 0.75);
+      border: 1px solid #182a36;
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-item b { color: #f8fafc; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+    .primary-btn:hover { filter: brightness(1.12); }
+    .primary-btn:active { transform: scale(0.98); }
+    .headphone-note { margin-top: 10px; font-size: 11px; color: var(--muted); }
+
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .upgrade-card {
+      background: linear-gradient(135deg, #0d1c28 0%, #08121a 100%);
+      border: 1px solid #26455c;
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      color: var(--text);
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .upgrade-card:hover {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, #122838 0%, #0b1924 100%);
+      transform: translateY(-1px);
+    }
+    .upgrade-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e0f2fe;
+      margin-bottom: 3px;
+    }
+    .upgrade-card-desc {
+      font-size: 12px;
+      color: #9cb6c7;
+      line-height: 1.4;
+    }
+    .biome-pill {
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="top-metrics">
+        <div class="metric-pill">
+          <span class="metric-label">DEPTH</span>
+          <span class="metric-val" id="hudDepth">100m</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">ZONE</span>
+          <span class="metric-val biome-pill" id="hudZone">TWILIGHT</span>
+        </div>
+        <button class="metric-pill" id="btnViewUpg" type="button" style="cursor:pointer;color:inherit;">
+          <span class="metric-label">UPG</span>
+          <span class="metric-val" id="hudUpg" style="color:#c084fc">0</span>
+        </button>
+        <div class="metric-pill">
+          <span class="metric-label">PWR</span>
+          <span class="metric-val" id="hudPower">100%</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">O2</span>
+          <span class="metric-val" id="hudO2">100%</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">HULL</span>
+          <span class="metric-val" id="hudHull">100%</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">SANITY</span>
+          <span class="metric-val" id="hudSanity">100%</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnMute" type="button">🔊 SOUND ON</button>
+      </div>
+    </div>
+
+    <div class="cockpit">
+      <div class="console-panel">
+        <div class="monitor-box">
+          <div class="monitor-title">
+            <span>CAM-02 [REAR 3D]</span>
+            <span id="rearCamStatus" style="color:#38f288">REC</span>
+          </div>
+          <div class="crt-wrap">
+            <canvas id="rearCanvas" class="sub-canvas"></canvas>
+            <div class="scanlines"></div>
+          </div>
+        </div>
+
+        <div class="monitor-box">
+          <div class="monitor-title">
+            <span>SONAR</span>
+            <span id="sonarStatus" style="color:#38f288">ACTIVE</span>
+          </div>
+          <div class="sonar-wrap">
+            <canvas id="sonarCanvas" class="sub-canvas"></canvas>
+            <div class="scanlines"></div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button class="ctrl-btn on-cyan" id="btnLight" type="button">
+            <span>🔦 ไฟฉาย</span>
+            <span class="key-hint">[F] ส่องเล็ง</span>
+          </button>
+          <button class="ctrl-btn on-green" id="btnSonar" type="button">
+            <span>📡 โซนาร์</span>
+            <span class="key-hint">[S] เปิด/ปิด</span>
+          </button>
+          <button class="ctrl-btn" id="btnWipe" type="button">
+            <span>🧽 ปัดกระจก</span>
+            <span class="key-hint">[W] / ลากถู</span>
+          </button>
+          <button class="ctrl-btn" id="btnSilent" type="button">
+            <span>🤫 เงียบเสียง</span>
+            <span class="key-hint">[Space] หยุดนิ่ง</span>
+          </button>
+          <button class="ctrl-btn" id="btnCrank" type="button">
+            <span>⚡ ปั่นไฟ</span>
+            <span class="key-hint">[R] มีเสียงดัง</span>
+          </button>
+          <button class="ctrl-btn" id="btnPatch" type="button">
+            <span>🔧 ซ่อมกระจก</span>
+            <span class="key-hint">[E] หยุดน้ำรั่ว</span>
+          </button>
+          <button class="ctrl-btn" id="btnFlare" type="button">
+            <span>🔥 พลุแฟลร์ (<span id="flareCount">2</span>)</span>
+            <span class="key-hint">[Q] ไล่สัตว์ร้าย</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="viewport-frame" id="viewportFrame">
+        <canvas id="mainCanvas"></canvas>
+        <canvas id="glassCanvas"></canvas>
+        <div class="psychic-overlay" id="psychicOverlay"></div>
+        <div class="fog-hud" id="fogHud">กระจกเป็นฝ้า! ลากนิ้ว/เมาส์ถู หรือกด [W] ปัดกระจก</div>
+        <div class="radio-box" id="radioBox">
+          <div class="radio-sender" id="radioSender">SURFACE // SHIP RADIO</div>
+          <div id="radioText">...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-card">
+        <div class="modal-badge" id="modalBadge">3D DEEP SEA HORROR // CAPSULE-07</div>
+        <h1 class="modal-title" id="modalTitle">THE ABYSSAL DESCENT</h1>
+        <p class="modal-desc" id="modalDesc">
+          ดิ่งลงสู่ห้วงลึกไร้ก้นบึ้งแบบ <b>Endless Roguelike</b>! ทุกๆ <b>250 เมตร</b> คุณจะได้เลือกอัปเกรดแคปซูลเพื่อรับมือกับสัตว์ประหลาดที่โหดขึ้นเรื่อยๆ
+        </p>
+        <div class="guide-list" id="guideList">
+          <div class="guide-item">• <b>🔦 ไฟฉาย [F] & ปัดกระจก [W]:</b> ส่องไล่ <b>แมงกะพรุนตาเดียว</b> และ <b>หมึกยักษ์</b> ที่มาเกาะกระจก</div>
+          <div class="guide-item">• <b>⚡ ปั่นไฟ [R] & 🔧 อุดรอยร้าว [E]:</b> ปั่นไฟฉุกเฉินเมื่อแบตใกล้หมด และอุดรอยร้าวเมื่อฉลามชนจนน้ำรั่ว</div>
+          <div class="guide-item">• <b>📡 กล้องหลัง & โซนาร์ [S]:</b> แมงกะพรุนไม่ขึ้นโซนาร์ ต้องคอยเช็กกล้องหลัง!</div>
+          <div class="guide-item">• <b>🤫 โหมดเงียบ [Space]:</b> ปิดไฟ + กดเงียบเสียงเมื่ออสูรห้วงลึกผ่าน (แต่ออกซิเจนจะลด!)</div>
+        </div>
+        <button class="primary-btn" id="btnStart" type="button">เริ่มดำดิ่งลงสู่ความมืด</button>
+        <div class="headphone-note">🎧 แนะนำให้เปิดเสียง / ใส่หูฟัง เพื่อระบบเสียงก้องใต้น้ำและ Waterphone</div>
+      </div>
+    </div>
+        <div class="modal-overlay hidden" id="invOverlay">
+      <div class="modal-card">
+        <div class="modal-badge">INSTALLED MODULES</div>
+        <h2 class="modal-title" style="font-size:20px;">ความสามารถที่ติดตั้งแล้ว</h2>
+        <div class="guide-list" id="invList" style="max-height:48dvh;overflow-y:auto;"></div>
+        <button class="primary-btn" id="btnCloseInv" type="button">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+    <div class="modal-overlay hidden" id="upgradeOverlay">
+      <div class="modal-card">
+        <div class="modal-badge" id="upgradeBadge">DEPTH MILESTONE // 250M</div>
+        <h2 class="modal-title" style="font-size:20px;">อัปเกรดแคปซูล (ROGUELIKE)</h2>
+        <p class="modal-desc" style="margin-bottom:8px;">เลือกติดตั้งระบบเสริม 1 อย่างก่อนดำดิ่งต่อ:</p>
+        <div class="upgrade-grid" id="upgradeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const mainCanvas = document.getElementById('mainCanvas');
+      const glassCanvas = document.getElementById('glassCanvas');
+      const glassCtx = glassCanvas.getContext('2d');
+      const rearCanvas = document.getElementById('rearCanvas');
+      const sonarCanvas = document.getElementById('sonarCanvas');
+      const sonarCtx = sonarCanvas.getContext('2d');
+      const viewportFrame = document.getElementById('viewportFrame');
+
+      const hudDepth = document.getElementById('hudDepth');
+      const hudZone = document.getElementById('hudZone');
+      const hudUpg = document.getElementById('hudUpg');
+      const btnViewUpg = document.getElementById('btnViewUpg');
+      const invOverlay = document.getElementById('invOverlay');
+      const invList = document.getElementById('invList');
+      const btnCloseInv = document.getElementById('btnCloseInv');
+      const btnFlare = document.getElementById('btnFlare');
+      const flareCount = document.getElementById('flareCount');
+      const upgradeOverlay = document.getElementById('upgradeOverlay');
+      const upgradeBadge = document.getElementById('upgradeBadge');
+      const upgradeGrid = document.getElementById('upgradeGrid');
+      const hudPower = document.getElementById('hudPower');
+      const hudO2 = document.getElementById('hudO2');
+      const hudHull = document.getElementById('hudHull');
+      const hudSanity = document.getElementById('hudSanity');
+      const rearCamStatus = document.getElementById('rearCamStatus');
+      const sonarStatus = document.getElementById('sonarStatus');
+
+      const btnMute = document.getElementById('btnMute');
+      const btnLight = document.getElementById('btnLight');
+      const btnSonar = document.getElementById('btnSonar');
+      const btnWipe = document.getElementById('btnWipe');
+      const btnSilent = document.getElementById('btnSilent');
+      const btnCrank = document.getElementById('btnCrank');
+      const btnPatch = document.getElementById('btnPatch');
+
+      const fogHud = document.getElementById('fogHud');
+      const radioBox = document.getElementById('radioBox');
+      const radioSender = document.getElementById('radioSender');
+      const radioText = document.getElementById('radioText');
+      const psychicOverlay = document.getElementById('psychicOverlay');
+
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalBadge = document.getElementById('modalBadge');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const guideList = document.getElementById('guideList');
+      const btnStart = document.getElementById('btnStart');
+
+      // ---------- Cinematic Horror Audio Engine ----------
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        masterGain: null,
+        reverbNode: null,
+        psychicOsc: null,
+        psychicMod: null,
+        psychicGain: null,
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.85;
+          this.masterGain.connect(this.ctx.destination);
+
+          const revLen = Math.floor(this.ctx.sampleRate * 2.8);
+          const revBuf = this.ctx.createBuffer(2, revLen, this.ctx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = revBuf.getChannelData(ch);
+            for (let i = 0; i < revLen; i++) {
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / revLen, 2.4);
+            }
+          }
+          this.reverbNode = this.ctx.createConvolver();
+          this.reverbNode.buffer = revBuf;
+          const revFilter = this.ctx.createBiquadFilter();
+          revFilter.type = 'lowpass';
+          revFilter.frequency.value = 950;
+          const revGain = this.ctx.createGain();
+          revGain.gain.value = 0.65;
+          this.reverbNode.connect(revFilter);
+          revFilter.connect(revGain);
+          revGain.connect(this.masterGain);
+
+          const sub1 = this.ctx.createOscillator();
+          sub1.type = 'sine';
+          sub1.frequency.value = 38;
+          const sub2 = this.ctx.createOscillator();
+          sub2.type = 'triangle';
+          sub2.frequency.value = 57;
+          const subGain = this.ctx.createGain();
+          subGain.gain.value = 0.18;
+          sub1.connect(subGain);
+          sub2.connect(subGain);
+          subGain.connect(this.masterGain);
+          sub1.start();
+          sub2.start();
+
+          const bufSize = this.ctx.sampleRate * 2;
+          const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const nd = noiseBuf.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const w = Math.random() * 2 - 1;
+            nd[i] = (lastOut + 0.018 * w) / 1.018;
+            lastOut = nd[i];
+          }
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = noiseBuf;
+          nSrc.loop = true;
+          const nlp = this.ctx.createBiquadFilter();
+          nlp.type = 'lowpass';
+          nlp.frequency.value = 95;
+          const ng = this.ctx.createGain();
+          ng.gain.value = 0.48;
+          nSrc.connect(nlp);
+          nlp.connect(ng);
+          ng.connect(this.masterGain);
+          nSrc.start();
+
+          this.psychicOsc = this.ctx.createOscillator();
+          this.psychicOsc.type = 'sine';
+          this.psychicOsc.frequency.value = 510;
+          this.psychicMod = this.ctx.createOscillator();
+          this.psychicMod.frequency.value = 14;
+          const modGain = this.ctx.createGain();
+          modGain.gain.value = 45;
+          this.psychicMod.connect(modGain);
+          modGain.connect(this.psychicOsc.frequency);
+
+          this.psychicGain = this.ctx.createGain();
+          this.psychicGain.gain.value = 0;
+          this.psychicOsc.connect(this.psychicGain);
+          this.psychicGain.connect(this.reverbNode);
+          this.psychicGain.connect(this.masterGain);
+          this.psychicOsc.start();
+          this.psychicMod.start();
+        },
+
+        setMuted(m) {
+          this.muted = m;
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(m ? 0 : 0.85, this.ctx.currentTime, 0.05);
+          }
+        },
+
+        setPsychicLevel(lvl) {
+          if (!this.psychicGain || !this.ctx) return;
+          const c = Math.max(0, Math.min(1, lvl));
+          this.psychicGain.gain.setTargetAtTime(c * 0.18, this.ctx.currentTime, 0.08);
+          this.psychicOsc.frequency.setTargetAtTime(480 + c * 620, this.ctx.currentTime, 0.08);
+        },
+
+        playWaterphone() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const carrier = this.ctx.createOscillator();
+          const mod = this.ctx.createOscillator();
+          const modG = this.ctx.createGain();
+          const g = this.ctx.createGain();
+          const base = 340 + Math.random() * 280;
+          carrier.type = 'sine';
+          carrier.frequency.setValueAtTime(base, now);
+          carrier.frequency.exponentialRampToValueAtTime(base * 1.35, now + 1.4);
+          carrier.frequency.exponentialRampToValueAtTime(base * 0.82, now + 2.8);
+          mod.type = 'sine';
+          mod.frequency.value = base * 1.414;
+          modG.gain.setValueAtTime(180, now);
+          mod.connect(modG);
+          modG.connect(carrier.frequency);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.09, now + 0.45);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 3.0);
+          carrier.connect(g);
+          g.connect(this.reverbNode);
+          carrier.start(now);
+          mod.start(now);
+          carrier.stop(now + 3.1);
+          mod.stop(now + 3.1);
+        },
+
+        playLeviathanGroan() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const sub = this.ctx.createOscillator();
+          const lp = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(48, now);
+          osc.frequency.exponentialRampToValueAtTime(26, now + 2.6);
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(34, now);
+          sub.frequency.exponentialRampToValueAtTime(21, now + 2.6);
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(190, now);
+          lp.frequency.exponentialRampToValueAtTime(75, now + 2.6);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.32, now + 0.5);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
+          osc.connect(lp);
+          sub.connect(lp);
+          lp.connect(g);
+          g.connect(this.reverbNode);
+          g.connect(this.masterGain);
+          osc.start(now);
+          sub.start(now);
+          osc.stop(now + 2.9);
+          sub.stop(now + 2.9);
+        },
+
+        playCrank() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.linearRampToValueAtTime(290, now + 0.16);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(g);
+          g.connect(this.reverbNode);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        },
+
+        playWeld() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.2, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 2600;
+          const g = this.ctx.createGain();
+          g.gain.value = 0.25;
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          src.start(now);
+        },
+
+        playSonarPing() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1240, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.5);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.8);
+          osc.connect(gain);
+          gain.connect(this.reverbNode);
+          osc.start(now);
+          osc.stop(now + 0.85);
+        },
+
+        playHeartbeat(intensity = 0.5) {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const beat = (offset, freq, vol) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(24, now + offset + 0.16);
+            gain.gain.setValueAtTime(vol, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.2);
+          };
+          beat(0, 58, 0.3 * intensity);
+          beat(0.18, 48, 0.2 * intensity);
+        },
+
+        playHullCreak() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const mod = this.ctx.createOscillator();
+          const mg = this.ctx.createGain();
+          const lp = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(82 + Math.random() * 45, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 1.1);
+          mod.frequency.value = 19;
+          mg.gain.value = 30;
+          mod.connect(mg);
+          mg.connect(osc.frequency);
+          lp.type = 'bandpass';
+          lp.frequency.value = 260;
+          lp.Q.value = 3.5;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(this.reverbNode);
+          osc.start(now);
+          mod.start(now);
+          osc.stop(now + 1.25);
+          mod.stop(now + 1.25);
+        },
+
+        playGlassCrack() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.35, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.045));
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 1600;
+          const g = this.ctx.createGain();
+          g.gain.value = 0.7;
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(this.reverbNode);
+          g.connect(this.masterGain);
+          src.start(now);
+        },
+
+        playRadioBeep() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, now);
+          g.gain.setValueAtTime(0.035, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        },
+
+        playThunder() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 1.8, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.5));
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 175;
+          const g = this.ctx.createGain();
+          g.gain.value = 0.55;
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(this.reverbNode);
+          src.start(now);
+        },
+
+        playJumpscare() {
+          if (!this.ctx || this.muted) return;
+          const now = this.ctx.currentTime;
+          const sub = this.ctx.createOscillator();
+          const sg = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(120, now);
+          sub.frequency.exponentialRampToValueAtTime(24, now + 0.7);
+          sg.gain.setValueAtTime(0.95, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          sub.connect(sg);
+          sg.connect(this.masterGain);
+          sub.start(now);
+          sub.stop(now + 0.95);
+
+          const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 1.1, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.tanh((Math.random() * 2 - 1) * 4) * Math.exp(-i / (this.ctx.sampleRate * 0.38));
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(950, now);
+          bp.frequency.exponentialRampToValueAtTime(220, now + 0.85);
+          bp.Q.value = 1.4;
+          const ng = this.ctx.createGain();
+          ng.gain.value = 0.75;
+          src.connect(bp);
+          bp.connect(ng);
+          ng.connect(this.reverbNode);
+          ng.connect(this.masterGain);
+          src.start(now);
+        }
+      };
+
+      // ---------- High-Detail Procedural PBR Textures ----------
+      function makeRustedMetalTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#142028';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = Math.random() < 0.45 ? 'rgba(92, 42, 20, 0.24)' : 'rgba(6, 12, 18, 0.38)';
+          ctx.beginPath();
+          ctx.arc(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = 3;
+        for (let y = 0; y < 512; y += 128) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(512, y);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 90; i++) {
+          ctx.fillStyle = 'rgba(180, 225, 245, 0.09)';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 22 + Math.random() * 65);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function makeAbyssalSkinTexture(baseHex, spotHex, veinHex) {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex;
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 900; i++) {
+          ctx.fillStyle = spotHex;
+          ctx.globalAlpha = 0.08 + Math.random() * 0.25;
+          ctx.beginPath();
+          ctx.arc(Math.random() * 512, Math.random() * 512, 1.5 + Math.random() * 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.45;
+        ctx.strokeStyle = veinHex;
+        for (let i = 0; i < 55; i++) {
+          ctx.lineWidth = 0.8 + Math.random() * 2.2;
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + (Math.random() - 0.5) * 40, y + (Math.random() - 0.5) * 40, x + (Math.random() - 0.5) * 70, y + (Math.random() - 0.5) * 70);
+          ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function makeBloodshotEyeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        const cx = 256, cy = 256;
+        const grad = ctx.createRadialGradient(cx, cy, 55, cx, cy, 256);
+        grad.addColorStop(0, '#e2e8f0');
+        grad.addColorStop(0.5, '#94a3b8');
+        grad.addColorStop(1, '#1c1917');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = 'rgba(185, 28, 28, 0.78)';
+        for (let i = 0; i < 65; i++) {
+          const a = (i / 65) * Math.PI * 2 + Math.random() * 0.15;
+          ctx.lineWidth = 1.2 + Math.random() * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 250, cy + Math.sin(a) * 250);
+          ctx.quadraticCurveTo(cx + Math.cos(a + 0.12) * 165, cy + Math.sin(a + 0.12) * 165, cx + Math.cos(a - 0.06) * 95, cy + Math.sin(a - 0.06) * 95);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#030712';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 98, 0, Math.PI * 2);
+        ctx.fill();
+        for (let i = 0; i < 120; i++) {
+          const a = (i / 120) * Math.PI * 2;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(207, 250, 254, 0.9)' : 'rgba(56, 189, 248, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * 42, cy + Math.sin(a) * 42);
+          ctx.lineTo(cx + Math.cos(a) * 94, cy + Math.sin(a) * 94);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+        ctx.fill();
+        return new THREE.CanvasTexture(c);
+      }
+
+      function roughenGeometry(geo, amount) {
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          const z = pos.getZ(i);
+          const n = Math.sin(x * 3.1 + y * 2.7) * Math.cos(z * 2.9);
+          pos.setXYZ(i, x + n * amount, y + n * amount, z + n * amount);
+        }
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Dynamic 3D Species Anatomy Builder (ensures all 50 species look visually distinct!)
+      function applyUniqueSpeciesModel(rigRoot, sp) {
+        if (!rigRoot) return;
+        let acc = rigRoot.getObjectByName('speciesAccessory');
+        if (acc) rigRoot.remove(acc);
+        acc = new THREE.Group();
+        acc.name = 'speciesAccessory';
+
+        const baseMat = new THREE.MeshStandardMaterial({ color: sp.color, roughness: 0.45, metalness: 0.2 });
+        const glowMat = new THREE.MeshBasicMaterial({ color: sp.glow });
+        const boneMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 });
+
+        const p = sp.part;
+        if (p === 'crownSpikes' || p === 'horns') {
+          const cnt = p === 'crownSpikes' ? 6 : 2;
+          for (let i = 0; i < cnt; i++) {
+            const ang = (i / cnt) * Math.PI * 2;
+            const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.95, 5), p === 'horns' ? boneMat : glowMat);
+            horn.position.set(Math.cos(ang) * 0.65, 0.85, Math.sin(ang) * 0.65);
+            horn.rotation.z = -Math.cos(ang) * 0.45;
+            horn.rotation.x = Math.sin(ang) * 0.45;
+            acc.add(horn);
+          }
+        } else if (p === 'haloRing' || p === 'doubleHalo') {
+          const rings = p === 'doubleHalo' ? 2 : 1;
+          for (let r = 0; r < rings; r++) {
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(1.15 + r * 0.45, 0.055, 8, 28), glowMat);
+            halo.position.set(0, 0.4, 0);
+            halo.rotation.x = Math.PI / 2 + r * 0.4;
+            acc.add(halo);
+          }
+        } else if (p === 'tripleEye') {
+          for (let e = -1; e <= 1; e++) {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), glowMat);
+            eye.position.set(0.75, 0.55 + Math.abs(e) * 0.15, e * 0.55);
+            acc.add(eye);
+          }
+        } else if (p === 'lanternRing') {
+          for (let l = 0; l < 8; l++) {
+            const a = (l / 8) * Math.PI * 2;
+            const dot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), glowMat);
+            dot.position.set(Math.cos(a) * 0.85, 0.1, Math.sin(a) * 0.85);
+            acc.add(dot);
+          }
+        } else if (p === 'armorPlates') {
+          for (let a = 0; a < 5; a++) {
+            const plate = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.9), baseMat);
+            plate.position.set(0.6 - a * 0.55, 0.72, 0);
+            plate.rotation.z = 0.25;
+            acc.add(plate);
+          }
+        } else if (p === 'saberFangs') {
+          [-1, 1].forEach((side) => {
+            const fang = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.85, 5), boneMat);
+            fang.position.set(1.4, -0.25, side * 0.35);
+            fang.rotation.z = Math.PI - 0.2;
+            acc.add(fang);
+          });
+        } else if (p === 'doubleLure') {
+          [-1, 1].forEach((side) => {
+            const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), glowMat);
+            orb.position.set(1.65, 1.25, side * 0.55);
+            acc.add(orb);
+          });
+        } else if (p === 'ribbonCrest') {
+          for (let c = 0; c < 5; c++) {
+            const crest = new THREE.Mesh(new THREE.ConeGeometry(0.08, 1.1 - c * 0.14, 4), glowMat);
+            crest.position.set(0.8 - c * 0.32, 1.1, 0);
+            crest.rotation.z = 0.4;
+            acc.add(crest);
+          }
+        } else if (p === 'twinFin') {
+          const fin2 = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 5), baseMat);
+          fin2.position.set(-1.35, 0.85, 0);
+          fin2.rotation.z = 0.45;
+          acc.add(fin2);
+        }
+
+        // Apply species-specific unique 3D proportions
+        rigRoot.scale.set(sp.shape[0], sp.shape[1], sp.shape[2]);
+        rigRoot.add(acc);
+      }
+
+      // ---------- Game State (Endless Roguelike) ----------
+      let animId = null;
+      let lastTime = 0;
+
+      let bestDepth = 100;
+      try { bestDepth = Math.max(100, Number(localStorage.getItem('abyssal_best_depth') || 100)); } catch (e) {}
+
+      const UPGRADE_POOL = [
+        { id: 'battery', rarity: 'COMMON', color: '#38bdf8', title: '⚡ แบตเตอรี่ลิเธียมแรงดันสูง', desc: 'เติมพลังงาน +45% และลดอัตราการกินไฟถาวร 25%', apply: (st) => { st.power = Math.min(100, st.power + 45); st.mods.powerDrain *= 0.75; } },
+        { id: 'thermal', rarity: 'LEGENDARY', color: '#f59e0b', title: '🌋 เครื่องเก็บพลังงานความร้อน', desc: 'ชาร์จแบตอัตโนมัติ +1.2%/วินาที ยิ่งดำลึกยิ่งชาร์จแรง!', apply: (st) => { st.mods.thermalGen += 1.2; } },
+        { id: 'kinetic', rarity: 'RARE', color: '#c084fc', title: '🔋 กังหันปั่นไฟตามกระแสน้ำ', desc: 'ทุกวินาทีที่ดำดิ่งลง จะชาร์จพลังงานอัตโนมัติ +0.55%/วินาที', apply: (st) => { st.mods.kineticGen += 0.55; } },
+        { id: 'crank', rarity: 'COMMON', color: '#38bdf8', title: '⚙️ ไดนาโมปั่นไฟเทอร์โบ', desc: 'กดปั่นไฟ [R] ได้พลังงานเพิ่มเป็น +22% ต่อครั้ง', apply: (st) => { st.mods.crankGain += 11; } },
+        { id: 'lightningCap', rarity: 'RARE', color: '#c084fc', title: '🌩️ ตัวเก็บประจุสายฟ้า', desc: 'ทุกครั้งที่เกิดฟ้าผ่าใต้น้ำ จะได้พลังงานฟรี +10%', apply: (st) => { st.mods.lightningCharge += 10; } },
+        { id: 'ledBulb', rarity: 'COMMON', color: '#38bdf8', title: '💡 หลอดไฟ LED ประหยัดพลังงาน', desc: 'ลดการกินไฟของไฟฉายลง 35%', apply: (st) => { st.mods.lightDrain *= 0.65; } },
+        { id: 'silentDyn', rarity: 'RARE', color: '#c084fc', title: '🔧 ไดนาโมไร้เสียง', desc: 'การกดปั่นไฟ [R] ไม่ดึงดูดความโกรธของอสูรห้วงลึก', apply: (st) => { st.mods.silentCrank = true; } },
+        { id: 'reserveBat', rarity: 'LEGENDARY', color: '#f59e0b', title: '🪫 แบตสำรองฉุกเฉินอัตโนมัติ', desc: 'หากพลังงานเหลือ 0% จะเด้งกลับมาที่ 65% ทันที (1 ครั้ง)', apply: (st) => { st.mods.emergencyBat += 1; } },
+
+        { id: 'hull', rarity: 'COMMON', color: '#38bdf8', title: '🛡️ เกราะไทเทเนียมเสริม', desc: 'ซ่อมตัวถัง +40% อุดรอยรั่วทันที และลดดาเมจชน 25%', apply: (st) => { st.hull = Math.min(100, st.hull + 40); st.leaking = false; st.mods.dmgMult *= 0.75; } },
+        { id: 'porthole', rarity: 'RARE', color: '#c084fc', title: '🪟 กระจกนิรภัยสองชั้น', desc: 'ลดโอกาสเกิดรอยรั่วเมื่อถูกชนลง 60% และซ่อมตัวถัง +25%', apply: (st) => { st.hull = Math.min(100, st.hull + 25); st.mods.leakResist *= 0.4; } },
+        { id: 'nanoglass', rarity: 'RARE', color: '#c084fc', title: '💎 กระจกนาโนสมานตัว', desc: 'ฟื้นฟูตัวถัง +0.6%/วินาที และมีโอกาสอุดรอยรั่วอัตโนมัติ', apply: (st) => { st.mods.hullRegen += 0.6; } },
+        { id: 'autoweld', rarity: 'RARE', color: '#c084fc', title: '🤖 หุ่นยนต์เชื่อมตัวถัง', desc: 'ลดความเสียหายจากรอยรั่วน้ำเข้า 50% และซ่อม +20% ทันที', apply: (st) => { st.hull = Math.min(100, st.hull + 20); st.mods.leakDmgMult *= 0.5; } },
+        { id: 'shockAbs', rarity: 'COMMON', color: '#38bdf8', title: '🔩 โช้คอัพลดแรงกระแทก', desc: 'ลดแรงสั่นสะเทือนและลดดาเมจการชนลง 20%', apply: (st) => { st.mods.dmgMult *= 0.8; } },
+        { id: 'spikedHull', rarity: 'RARE', color: '#c084fc', title: '🦔 เกราะหนามกันเกาะ', desc: 'สลัดหมึกยักษ์และปูแมงมุมออกได้ในการแตะเพียง 1 ครั้ง!', apply: (st) => { st.mods.oneTapPeel = true; } },
+        { id: 'alloyFrame', rarity: 'COMMON', color: '#38bdf8', title: '🏗️ โครงเหล็กกล้าแรงดันสูง', desc: 'ซ่อมตัวถัง +30% และเติมออกซิเจน +20%', apply: (st) => { st.hull = Math.min(100, st.hull + 30); st.oxygen = Math.min(100, st.oxygen + 20); } },
+        { id: 'sealant', rarity: 'COMMON', color: '#38bdf8', title: '🧪 น้ำยาอุดรอยรั่วเร่งด่วน', desc: 'กดอุดรอยร้าว [E] แล้วฟื้นฟูตัวถังเพิ่ม +15% ต่อครั้ง', apply: (st) => { st.mods.patchHeal += 7; } },
+
+        { id: 'light', rarity: 'COMMON', color: '#38bdf8', title: '🔦 สปอตไลท์ควอตซ์กำลังสูง', desc: 'ไฟฉายสว่างขึ้น 25% และไล่ฉลาม/แมงกะพรุน/หมึกผีเร็วขึ้น 40%', apply: (st) => { st.mods.lightPower += 0.28; st.mods.repelSpeed *= 1.4; } },
+        { id: 'uvLight', rarity: 'LEGENDARY', color: '#f59e0b', title: '☀️ ลำแสง UV สลายฝ้า', desc: 'ขณะเปิดไฟฉาย ฝ้าบนกระจกจะค่อยๆ จางลงเองอัตโนมัติ!', apply: (st) => { st.mods.uvWipe += 0.028; } },
+        { id: 'wiper', rarity: 'COMMON', color: '#38bdf8', title: '🧽 สารเคลือบกระจกกันฝ้า', desc: 'ลดอัตราการเกิดฝ้าบนกระจก 45% และปัดสะอาดไวขึ้น 2 เท่า', apply: (st) => { st.fog = 0; st.mods.fogRate *= 0.55; st.mods.wipeMult *= 2.0; } },
+        { id: 'wideBeam', rarity: 'RARE', color: '#c084fc', title: '🔆 เลนส์ไฟฉายมุมกว้าง', desc: 'เพิ่มรัศมีการส่องโดนมอนสเตอร์กว้างขึ้น +45%', apply: (st) => { st.mods.beamRadius += 0.1; } },
+        { id: 'emp', rarity: 'LEGENDARY', color: '#f59e0b', title: '⚡ ช็อตไฟฟ้าป้องกันตัว (EMP)', desc: 'ทุกครั้งที่เปิดไฟฉาย [F] จะช็อตไล่หมึก/ปู/ไอโซพอดทันที!', apply: (st) => { st.mods.empLight = true; } },
+        { id: 'strobe', rarity: 'RARE', color: '#c084fc', title: '📸 แฟลชสตันมอนสเตอร์', desc: 'เปิดไฟฉาย [F] ใส่มอนสเตอร์ที่พุ่งชนจะช่วยยืดเวลาหลบ +1 วิ', apply: (st) => { st.mods.repelSpeed *= 1.25; } },
+        { id: 'nightVis', rarity: 'RARE', color: '#c084fc', title: '🟢 กล้องมองกลางคืน (NVG)', desc: 'แม้แบตเตอรี่หมด 0% ก็ยังมองเห็นในความมืดได้ชัดขึ้น!', apply: (st) => { st.mods.nightVis = true; } },
+        { id: 'autoWipe', rarity: 'RARE', color: '#c084fc', title: '🚿 ก้านปัดกระจกอัตโนมัติ', desc: 'ปัดฝ้าบนกระจกให้อัตโนมัติทุกๆ 7 วินาที', apply: (st) => { st.mods.autoWipe = true; } },
+
+        { id: 'sonar', rarity: 'COMMON', color: '#38bdf8', title: '📡 โซนาร์คลื่นความถี่ต่ำ', desc: 'โซนาร์กินไฟน้อยลง 50% และสแกนรอบทิศเร็วขึ้น 35%', apply: (st) => { st.mods.sonarDrain *= 0.5; st.mods.sonarSpeed *= 1.35; } },
+        { id: 'biosonar', rarity: 'LEGENDARY', color: '#f59e0b', title: '👁️ โซนาร์ตรวจจับชีวภาพ', desc: 'โซนาร์สามารถตรวจจับ "แมงกะพรุนตาเดียว" ได้แล้ว!', apply: (st) => { st.mods.bioSonar = true; } },
+        { id: 'predSonar', rarity: 'RARE', color: '#c084fc', title: '🧭 เรดาร์ล่วงหน้า (Predictive)', desc: 'เพิ่มเวลาพักหายใจระหว่างมอนสเตอร์ +2.5 วินาที', apply: (st) => { st.mods.breatherBonus += 2.5; } },
+        { id: 'stealth', rarity: 'RARE', color: '#c084fc', title: '🔇 ฉนวนดูดซับเสียงใต้น้ำ', desc: 'อสูรห้วงลึกและคราเคนตรวจจับเสียงยากขึ้น 45%', apply: (st) => { st.mods.stealth *= 0.55; } },
+        { id: 'sonarRepel', rarity: 'LEGENDARY', color: '#f59e0b', title: '🔊 คลื่นโซนาร์ไล่สัตว์', desc: 'ขณะเปิดโซนาร์ [S] มอนสเตอร์จะโกรธช้าลง 30%', apply: (st) => { st.mods.stealth *= 0.7; } },
+        { id: 'radioBoost', rarity: 'COMMON', color: '#38bdf8', title: '📻 เสาวิทยุกำลังสูง', desc: 'ลดการสะสมฝ้าเมื่อมีสัญญาณเตือนวิทยุ และฟื้นสติ +15%', apply: (st) => { st.sanity = Math.min(100, st.sanity + 15); st.mods.fogRate *= 0.85; } },
+        { id: 'ghostCloak', rarity: 'RARE', color: '#c084fc', title: '👻 โหมดล่องหนสมบูรณ์', desc: 'โหมดเงียบ [Space] กินไฟน้อยลง 75% และลดเสียงรบกวน', apply: (st) => { st.mods.stealth *= 0.75; st.mods.powerDrain *= 0.9; } },
+        { id: 'sonarBattery', rarity: 'COMMON', color: '#38bdf8', title: '🔋 ตัวเก็บประจุโซนาร์', desc: 'เติมพลังงาน +25% และเพิ่มความเร็วโซนาร์ +25%', apply: (st) => { st.power = Math.min(100, st.power + 25); st.mods.sonarSpeed *= 1.25; } },
+
+        { id: 'o2', rarity: 'COMMON', color: '#38bdf8', title: '🫁 เครื่องฟอกอากาศวงจรปิด', desc: 'เติมออกซิเจนเต็ม 100% และลดการเสีย O2 ลง 40%', apply: (st) => { st.oxygen = 100; st.mods.o2Drain *= 0.6; } },
+        { id: 'o2Tank', rarity: 'COMMON', color: '#38bdf8', title: '🫧 ถังออกซิเจนสำรอง', desc: 'เติม O2 เต็ม 100% และฟื้นฟูสติ +25% ทันที', apply: (st) => { st.oxygen = 100; st.sanity = Math.min(100, st.sanity + 25); } },
+        { id: 'psychic', rarity: 'RARE', color: '#c084fc', title: '🧠 แผ่นกรองคลื่นจิต', desc: 'ฟื้นฟูสติ +45% และต้านทานพลังจิตแมงกะพรุน 45%', apply: (st) => { st.sanity = Math.min(100, st.sanity + 45); st.mods.psychicResist *= 0.55; } },
+        { id: 'calm', rarity: 'RARE', color: '#c084fc', title: '🧘 ระบบควบคุมชีพจร', desc: 'ฟื้นฟูสติอัตโนมัติ +0.8%/วินาที เมื่อไม่มีมอนสเตอร์อยู่ใกล้', apply: (st) => { st.mods.sanityRegen += 0.8; } },
+        { id: 'coldBlood', rarity: 'COMMON', color: '#38bdf8', title: '❄️ จิตใจเยือกเย็น', desc: 'ความกลัวทำให้กระจกเป็นฝ้าช้าลง 35% และฟื้นสติ +20%', apply: (st) => { st.sanity = Math.min(100, st.sanity + 20); st.mods.fogRate *= 0.7; } },
+        { id: 'o2Regen', rarity: 'COMMON', color: '#38bdf8', title: '🌬️ วาล์วเติมอากาศแรงดันสูง', desc: 'ออกซิเจนฟื้นฟูเร็วขึ้น 2 เท่าเมื่อปิดโหมดเงียบ', apply: (st) => { st.mods.o2Regen *= 2.0; } },
+        { id: 'neuralAnchor', rarity: 'LEGENDARY', color: '#f59e0b', title: '⚓ สมอประสาทต้านสะกดจิต', desc: 'แมงกะพรุนไม่สามารถดูดมุมกล้องของคุณได้อีกต่อไป!', apply: (st) => { st.mods.noAimPull = true; } },
+        { id: 'lofiRadio', rarity: 'COMMON', color: '#38bdf8', title: '🎵 คลื่นวิทยุผ่อนคลาย', desc: 'ฟื้นฟูสติอย่างต่อเนื่อง +0.35%/วินาที ตลอดเวลา', apply: (st) => { st.mods.alwaysSanityRegen += 0.35; } },
+
+        { id: 'winch', rarity: 'RARE', color: '#c084fc', title: '🚀 วินช์ดำดิ่งความเร็วสูง', desc: 'ดำดิ่งเร็วขึ้น +25% ถึงจุดอัปเกรดและทำสถิติไวขึ้น', apply: (st) => { st.mods.descentSpeed *= 1.25; } },
+        { id: 'adrenaline', rarity: 'RARE', color: '#c084fc', title: '💉 อะดรีนาลีนฉุกเฉิน', desc: 'เมื่อ Hull หรือ Sanity ต่ำกว่า 40% ความเร็วทุกอย่างพุ่ง +50%!', apply: (st) => { st.mods.adrenaline = true; } },
+        { id: 'overdrive', rarity: 'LEGENDARY', color: '#f59e0b', title: '🌟 รีบูตระบบฉุกเฉิน (Full Restore)', desc: 'ฟื้นฟู พลังงาน O2 ตัวถัง และสติ กลับมาเต็ม 100% ทันที!', apply: (st) => { st.power = 100; st.oxygen = 100; st.hull = 100; st.sanity = 100; st.leaking = false; st.fog = 0; } },
+        { id: 'salvage', rarity: 'COMMON', color: '#38bdf8', title: '🧲 แม่เหล็กกู้ซาก', desc: 'รับพลังงาน +20% และซ่อมตัวถัง +20% ทุกครั้งที่ผ่านจุดอัปเกรด', apply: (st) => { st.mods.milestoneBonus += 15; } },
+        { id: 'flarePack', rarity: 'COMMON', color: '#38bdf8', title: '🔥 กล่องพลุแฟลร์สำรอง', desc: 'เพิ่มพลุแฟลร์ [Q] +3 นัดทันที ใช้ส่องและไล่มอนสเตอร์!', apply: (st) => { st.flares += 3; } },
+        { id: 'flareMaster', rarity: 'RARE', color: '#c084fc', title: '🎆 พลุแฟลร์แรงสูง', desc: 'พลุแฟลร์ [Q] +2 นัด และอยู่ส่องสว่างนานขึ้น 2 เท่า', apply: (st) => { st.flares += 2; st.mods.flareDur *= 1.8; } },
+        { id: 'cursedBlood', rarity: 'CURSED', color: '#ef4444', title: '🩸 [ต้องสาป] เครื่องยนต์เลือด', desc: 'ดำดิ่งเร็วขึ้น +55% แต่ตัวถังจะลดลงช้าๆ -0.25%/วินาที!', apply: (st) => { st.mods.descentSpeed *= 1.55; st.mods.cursedDrain += 0.25; } },
+        { id: 'cursedBeam', rarity: 'CURSED', color: '#ef4444', title: '🔥 [ต้องสาป] ลำแสงโอเวอร์คล็อก', desc: 'ไล่มอนสเตอร์ไวขึ้น 2 เท่า แต่กินไฟมากขึ้น +40%!', apply: (st) => { st.mods.repelSpeed *= 2.0; st.mods.powerDrain *= 1.4; } },
+        { id: 'cursedPact', rarity: 'CURSED', color: '#ef4444', title: '☠️ [ต้องสาป] พันธสัญญาห้วงลึก', desc: 'ฟื้นฟูทุกอย่างเต็ม 100% + พลุ 2 นัด แต่ฝ้าขึ้นเร็วขึ้น +35%', apply: (st) => { st.power = 100; st.hull = 100; st.sanity = 100; st.flares += 2; st.mods.fogRate *= 1.35; } },
+        { id: 'mastery', rarity: 'LEGENDARY', color: '#f59e0b', title: '👑 จ้าวแห่งห้วงลึก (Abyssal Mastery)', desc: 'เพิ่มความเร็ว, การต้านทาน, และการฟื้นฟูทุกด้าน +20%!', apply: (st) => { st.mods.descentSpeed *= 1.2; st.mods.repelSpeed *= 1.2; st.mods.dmgMult *= 0.8; st.mods.psychicResist *= 0.8; } }
+      ];
+
+
+      // 50 Additional Roguelike Abilities (Total = 100!)
+      const EXTRA_50 = [
+        { id: 'u51', rarity: 'COMMON', color: '#38bdf8', title: '🔋 แบตลิเธียม Mk.II', desc: 'พลังงาน +30% และลดการกินไฟ 12%', apply: (st) => { st.power = Math.min(100, st.power + 30); st.mods.powerDrain *= 0.88; } },
+        { id: 'u52', rarity: 'COMMON', color: '#38bdf8', title: '🔋 แบตลิเธียม Mk.III', desc: 'พลังงาน +35% และลดไฟฉายกินไฟ 15%', apply: (st) => { st.power = Math.min(100, st.power + 35); st.mods.lightDrain *= 0.85; } },
+        { id: 'u53', rarity: 'RARE', color: '#c084fc', title: '⚡ เตาปฏิกรณ์ขนาดจิ๋ว', desc: 'ผลิตไฟฟ้าอัตโนมัติ +0.45%/วินาที ตลอดเวลา', apply: (st) => { st.mods.kineticGen += 0.45; } },
+        { id: 'u54', rarity: 'RARE', color: '#c084fc', title: '🌋 ท่อดูดความร้อนมิติ', desc: 'ชาร์จพลังงานความร้อนเพิ่ม +0.8%/วินาที', apply: (st) => { st.mods.thermalGen += 0.8; } },
+        { id: 'u55', rarity: 'COMMON', color: '#38bdf8', title: '⚙️ เฟืองปั่นไฟเหล็กกล้า', desc: 'ปั่นไฟ [R] ได้พลังงานเพิ่ม +8% ต่อครั้ง', apply: (st) => { st.mods.crankGain += 8; } },
+        { id: 'u56', rarity: 'LEGENDARY', color: '#f59e0b', title: '🌩️ แกนล่อฟ้าบาดาล', desc: 'ฟ้าผ่าทุกครั้งชาร์จแบต +18% และฟื้นสติ +5%', apply: (st) => { st.mods.lightningCharge += 18; } },
+        { id: 'u57', rarity: 'COMMON', color: '#38bdf8', title: '🛡️ แผ่นเกราะเสริมชั้นใน', desc: 'ตัวถัง +25% และลดดาเมจ 12%', apply: (st) => { st.hull = Math.min(100, st.hull + 25); st.mods.dmgMult *= 0.88; } },
+        { id: 'u58', rarity: 'RARE', color: '#c084fc', title: '🛡️ เกราะสะท้อนแรงดัน', desc: 'ลดดาเมจจากการชนบอสและมอนสเตอร์ 22%', apply: (st) => { st.mods.dmgMult *= 0.78; } },
+        { id: 'u59', rarity: 'COMMON', color: '#38bdf8', title: '🔧 ชุดซ่อมเร่งด่วน', desc: 'กดอุดรอยร้าว [E] ซ่อมตัวถังเพิ่ม +10%', apply: (st) => { st.mods.patchHeal += 10; } },
+        { id: 'u60', rarity: 'RARE', color: '#c084fc', title: '💎 ซิลิโคนนาโนอุดรอยร้าว', desc: 'ลดดาเมจน้ำรั่วลง 45% และฟื้นตัวถัง +0.3%/วิ', apply: (st) => { st.mods.leakDmgMult *= 0.55; st.mods.hullRegen += 0.3; } },
+        { id: 'u61', rarity: 'COMMON', color: '#38bdf8', title: '🪟 กระจกควอตซ์ทนแรงกระแทก', desc: 'ลดโอกาสรอยรั่ว 35% และตัวถัง +15%', apply: (st) => { st.hull = Math.min(100, st.hull + 15); st.mods.leakResist *= 0.65; } },
+        { id: 'u62', rarity: 'COMMON', color: '#38bdf8', title: '🔦 หลอดซีนอนสว่างพิเศษ', desc: 'ไฟฉายสว่างขึ้น +20% และไล่มอนสเตอร์ไวขึ้น +20%', apply: (st) => { st.mods.lightPower += 0.2; st.mods.repelSpeed *= 1.2; } },
+        { id: 'u63', rarity: 'RARE', color: '#c084fc', title: '🔦 เลนส์รวมแสงเลเซอร์', desc: 'ไล่แมงกะพรุน/ฉลาม/หมึกผีเร็วขึ้น +35%', apply: (st) => { st.mods.repelSpeed *= 1.35; } },
+        { id: 'u64', rarity: 'COMMON', color: '#38bdf8', title: '🔆 จานฉายมุมกว้าง Mk.II', desc: 'ขยายรัศมีไฟฉาย +0.08', apply: (st) => { st.mods.beamRadius += 0.08; } },
+        { id: 'u65', rarity: 'RARE', color: '#c084fc', title: '☀️ รังสี UV เข้มข้น', desc: 'เปิดไฟฉายแล้วไล่ฝ้าเร็วขึ้น +0.02/วิ', apply: (st) => { st.mods.uvWipe += 0.02; } },
+        { id: 'u66', rarity: 'COMMON', color: '#38bdf8', title: '🧽 น้ำยาไล่ความชื้น', desc: 'ลดการเกิดฝ้า 25% และปัดสะอาดขึ้น +35%', apply: (st) => { st.mods.fogRate *= 0.75; st.mods.wipeMult *= 1.35; } },
+        { id: 'u67', rarity: 'COMMON', color: '#38bdf8', title: '📡 โซนาร์ประหยัดไฟ', desc: 'ลดการกินไฟของโซนาร์ 35%', apply: (st) => { st.mods.sonarDrain *= 0.65; } },
+        { id: 'u68', rarity: 'RARE', color: '#c084fc', title: '📡 มอเตอร์โซนาร์ความเร็วสูง', desc: 'โซนาร์หมุนสแกนเร็วขึ้น +40%', apply: (st) => { st.mods.sonarSpeed *= 1.4; } },
+        { id: 'u69', rarity: 'RARE', color: '#c084fc', title: '🧭 เซนเซอร์เตือนภัยล่วงหน้า', desc: 'เพิ่มเวลาพักระหว่างมอนสเตอร์ +2.0 วินาที', apply: (st) => { st.mods.breatherBonus += 2.0; } },
+        { id: 'u70', rarity: 'COMMON', color: '#38bdf8', title: '🔇 ยางกันสะเทือนเครื่องยนต์', desc: 'ลดเสียงรบกวนต่อบอสลง 25%', apply: (st) => { st.mods.stealth *= 0.75; } },
+        { id: 'u71', rarity: 'RARE', color: '#c084fc', title: '🔇 ห้องเครื่องสุญญากาศ', desc: 'ลดเสียงรบกวนต่อบอสและคราเคนลง 35%', apply: (st) => { st.mods.stealth *= 0.65; } },
+        { id: 'u72', rarity: 'COMMON', color: '#38bdf8', title: '🫁 ถังอัดอากาศฉุกเฉิน', desc: 'เติม O2 +50% และลดการเสีย O2 ลง 20%', apply: (st) => { st.oxygen = Math.min(100, st.oxygen + 50); st.mods.o2Drain *= 0.8; } },
+        { id: 'u73', rarity: 'COMMON', color: '#38bdf8', title: '🌬️ พัดลมหมุนเวียนอากาศ', desc: 'ฟื้นฟู O2 เร็วขึ้น +60% เมื่อไม่ได้ปิดเสียง', apply: (st) => { st.mods.o2Regen *= 1.6; } },
+        { id: 'u74', rarity: 'COMMON', color: '#38bdf8', title: '🧠 ยาระงับประสาท', desc: 'ฟื้นฟูสติ +35% และลดดาเมจพลังจิต 20%', apply: (st) => { st.sanity = Math.min(100, st.sanity + 35); st.mods.psychicResist *= 0.8; } },
+        { id: 'u75', rarity: 'RARE', color: '#c084fc', title: '🧠 หมวกกันคลื่นสะกดจิต', desc: 'ลดดาเมจพลังจิตจากแมงกะพรุน 40%', apply: (st) => { st.mods.psychicResist *= 0.6; } },
+        { id: 'u76', rarity: 'COMMON', color: '#38bdf8', title: '🧘 เทคนิคคุมลมหายใจ', desc: 'ฟื้นสติ +0.5%/วิ เมื่อปลอดภัย', apply: (st) => { st.mods.sanityRegen += 0.5; } },
+        { id: 'u77', rarity: 'COMMON', color: '#38bdf8', title: '🎵 เทปเพลงคลาสสิก', desc: 'ฟื้นสติ +0.25%/วิ ตลอดเวลา', apply: (st) => { st.mods.alwaysSanityRegen += 0.25; } },
+        { id: 'u78', rarity: 'COMMON', color: '#38bdf8', title: '🚀 มอเตอร์กว้านไฮดรอลิก', desc: 'ดำดิ่งเร็วขึ้น +18%', apply: (st) => { st.mods.descentSpeed *= 1.18; } },
+        { id: 'u79', rarity: 'RARE', color: '#c084fc', title: '🚀 แรงถ่วงเทียมเสริม', desc: 'ดำดิ่งเร็วขึ้น +30%', apply: (st) => { st.mods.descentSpeed *= 1.3; } },
+        { id: 'u80', rarity: 'COMMON', color: '#38bdf8', title: '🔥 พลุแฟลร์ 2 นัด', desc: 'เพิ่มพลุแฟลร์ [Q] +2 นัด', apply: (st) => { st.flares += 2; } },
+        { id: 'u81', rarity: 'RARE', color: '#c084fc', title: '🔥 กระสุนพลุแม่เหล็ก', desc: 'พลุแฟลร์ [Q] +2 นัด และสว่างนานขึ้น +50%', apply: (st) => { st.flares += 2; st.mods.flareDur *= 1.5; } },
+        { id: 'u82', rarity: 'COMMON', color: '#38bdf8', title: '🧲 ตะขอกู้ทรัพยากร', desc: 'ทุก 250m ได้พลังงานและตัวถังเพิ่ม +10%', apply: (st) => { st.mods.milestoneBonus += 10; } },
+        { id: 'u83', rarity: 'LEGENDARY', color: '#f59e0b', title: '🌟 เซลล์แสงอาทิตย์ก้นสมุทร', desc: 'ทุก 250m เติมพลัง+ตัวถัง +25% และได้พลุ +1', apply: (st) => { st.mods.milestoneBonus += 25; st.flares += 1; } },
+        { id: 'u84', rarity: 'RARE', color: '#c084fc', title: '⚡ ป้องกันไฟกระชาก', desc: 'ลดอัตราการกินไฟรวม 18% และเติมพลังงาน +25%', apply: (st) => { st.power = Math.min(100, st.power + 25); st.mods.powerDrain *= 0.82; } },
+        { id: 'u85', rarity: 'COMMON', color: '#38bdf8', title: '❄️ ระบบทำความเย็นเงียบ', desc: 'ลดฝ้าขึ้นกระจก 20% และลดเสียง 15%', apply: (st) => { st.mods.fogRate *= 0.8; st.mods.stealth *= 0.85; } },
+        { id: 'u86', rarity: 'LEGENDARY', color: '#f59e0b', title: '🛡️ เกราะอมตะชั่วขณะ', desc: 'ตัวถัง +50% และลดดาเมจทุกชนิดลง 30%', apply: (st) => { st.hull = Math.min(100, st.hull + 50); st.mods.dmgMult *= 0.7; } },
+        { id: 'u87', rarity: 'RARE', color: '#c084fc', title: '👁️ ดวงตาแห่งห้วงลึก', desc: 'เปิดใช้งาน Bio-Sonar และเพิ่มรัศมีไฟฉาย +0.06', apply: (st) => { st.mods.bioSonar = true; st.mods.beamRadius += 0.06; } },
+        { id: 'u88', rarity: 'COMMON', color: '#38bdf8', title: '🫧 เม็ดออกซิเจนละลายน้ำ', desc: 'เติม O2 +40% และสติ +15%', apply: (st) => { st.oxygen = Math.min(100, st.oxygen + 40); st.sanity = Math.min(100, st.sanity + 15); } },
+        { id: 'u89', rarity: 'CURSED', color: '#ef4444', title: '🩸 [ต้องสาป] เชื้อเพลิงเลือด', desc: 'ได้พลังงานเต็ม 100% และดำดิ่ง +35% แต่สติลด -0.2%/วิ', apply: (st) => { st.power = 100; st.mods.descentSpeed *= 1.35; st.mods.alwaysSanityRegen -= 0.2; } },
+        { id: 'u90', rarity: 'CURSED', color: '#ef4444', title: '☠️ [ต้องสาป] กระจกบางเฉียบ', desc: 'ไล่มอนสเตอร์เร็วขึ้น +65% แต่โดนชนเจ็บขึ้น +25%', apply: (st) => { st.mods.repelSpeed *= 1.65; st.mods.dmgMult *= 1.25; } },
+        { id: 'u91', rarity: 'CURSED', color: '#ef4444', title: '⚡ [ต้องสาป] โอเวอร์ไดรฟ์มรณะ', desc: 'ไฟฉายสว่าง +50% และโซนาร์เร็ว +50% แต่กินไฟ +25%', apply: (st) => { st.mods.lightPower += 0.5; st.mods.sonarSpeed *= 1.5; st.mods.powerDrain *= 1.25; } },
+        { id: 'u92', rarity: 'LEGENDARY', color: '#f59e0b', title: '👑 มงกุฎผู้พิชิตมิติ', desc: 'ลดดาเมจ -25% พลังจิต -25% และเพิ่มเวลาพัก +2 วิ', apply: (st) => { st.mods.dmgMult *= 0.75; st.mods.psychicResist *= 0.75; st.mods.breatherBonus += 2.0; } },
+        { id: 'u93', rarity: 'COMMON', color: '#38bdf8', title: '🔩 สลักนิรภัยพิเศษ', desc: 'ซ่อมตัวถัง +20% และลดโอกาสรอยรั่ว 25%', apply: (st) => { st.hull = Math.min(100, st.hull + 20); st.mods.leakResist *= 0.75; } },
+        { id: 'u94', rarity: 'RARE', color: '#c084fc', title: '⚡ คอยล์แม่เหล็กปั่นไฟ', desc: 'ปั่นไฟ [R] ได้เพิ่ม +12% และไม่เพิ่มความโกรธบอส', apply: (st) => { st.mods.crankGain += 12; st.mods.silentCrank = true; } },
+        { id: 'u95', rarity: 'COMMON', color: '#38bdf8', title: '🧽 ใบปัดยางคาร์บอน', desc: 'ปัดฝ้าสะอาดขึ้น +75%', apply: (st) => { st.mods.wipeMult *= 1.75; } },
+        { id: 'u96', rarity: 'RARE', color: '#c084fc', title: '🔥 คลังพลุฉุกเฉิน', desc: 'เพิ่มพลุแฟลร์ [Q] +4 นัดทันที!', apply: (st) => { st.flares += 4; } },
+        { id: 'u97', rarity: 'LEGENDARY', color: '#f59e0b', title: '💎 หัวใจคริสตัล', desc: 'ฟื้นฟู ตัวถัง +0.4%/วิ และ สติ +0.5%/วิ ตลอดเวลา', apply: (st) => { st.mods.hullRegen += 0.4; st.mods.alwaysSanityRegen += 0.5; } },
+        { id: 'u98', rarity: 'COMMON', color: '#38bdf8', title: '🌬️ หน้ากากกรองบริสุทธิ์', desc: 'เติม O2 เต็ม 100% และฟื้น O2 เร็วขึ้น +40%', apply: (st) => { st.oxygen = 100; st.mods.o2Regen *= 1.4; } },
+        { id: 'u99', rarity: 'RARE', color: '#c084fc', title: '🔦 สปอตไลท์คู่ขนาน', desc: 'เพิ่มรัศมีไฟฉาย +0.07 และไล่มอนสเตอร์ไวขึ้น +25%', apply: (st) => { st.mods.beamRadius += 0.07; st.mods.repelSpeed *= 1.25; } },
+        { id: 'u100', rarity: 'LEGENDARY', color: '#f59e0b', title: '🌌 พลังแห่งห้วงอนันต์ (Infinity)', desc: 'เติมทุกค่า +50% + พลุ 2 นัด + เพิ่มทุกความสามารถ +15%!', apply: (st) => { st.power = Math.min(100, st.power + 50); st.hull = Math.min(100, st.hull + 50); st.sanity = Math.min(100, st.sanity + 50); st.oxygen = 100; st.flares += 2; st.mods.descentSpeed *= 1.15; st.mods.repelSpeed *= 1.15; } }
+      ];
+      UPGRADE_POOL.push(...EXTRA_50);
+
+      // 10 Abyssal Dimensions + 10 Colossal Boss Rulers!
+      const DIMENSIONS = [
+        { id: 0, name: '1. TWILIGHT SHELF', color: '#38bdf8', r: 5, g: 22, b: 30, fog: 0.056, bossName: 'Carcharodon Rex (ฉลามขาวโบราณยักษ์)', bossColor: 0x334155, bossGlow: 0x38bdf8, bossScale: 1.0 },
+        { id: 1, name: '2. MIDNIGHT TRENCH', color: '#60a5fa', r: 2, g: 10, b: 20, fog: 0.064, bossName: 'Abyssal Maw (อสูรปากเหว)', bossColor: 0x0f172a, bossGlow: 0x60a5fa, bossScale: 1.1 },
+        { id: 2, name: '3. BIOLUME GARDEN', color: '#34d399', r: 2, g: 18, b: 14, fog: 0.062, bossName: 'Oculus Prime (จ้าวแมงกะพรุนพันเนตร)', bossColor: 0x064e3b, bossGlow: 0x34d399, bossScale: 1.15 },
+        { id: 3, name: '4. THERMAL RIFT', color: '#fb923c', r: 22, g: 8, b: 4, fog: 0.068, bossName: 'Magma Wyrm (พญามังกรน้ำพุร้อน)', bossColor: 0x450a0a, bossGlow: 0xf97316, bossScale: 1.2 },
+        { id: 4, name: '5. CRUSHING BASIN', color: '#818cf8', r: 6, g: 6, b: 22, fog: 0.072, bossName: 'Kraken Sovereign (ราชาหมึกคราเคน)', bossColor: 0x1e1b4b, bossGlow: 0x818cf8, bossScale: 1.25 },
+        { id: 5, name: '6. PHANTOM KELP', color: '#a3e635', r: 6, g: 16, b: 6, fog: 0.075, bossName: 'Pale Leviathan (เลเวียธานซีดเผือก)', bossColor: 0x3f6212, bossGlow: 0xa3e635, bossScale: 1.3 },
+        { id: 6, name: '7. BLOOD BRINE', color: '#f87171', r: 24, g: 3, b: 6, fog: 0.078, bossName: 'Crimson Maw (อสูรกายทะเลเลือด)', bossColor: 0x7f1d1d, bossGlow: 0xef4444, bossScale: 1.35 },
+        { id: 7, name: '8. STATIC ABYSS', color: '#22d3ee', r: 3, g: 14, b: 24, fog: 0.080, bossName: 'Volt Serpent (งูทะเลยักษ์สายฟ้า)', bossColor: 0x083344, bossGlow: 0x22d3ee, bossScale: 1.4 },
+        { id: 8, name: '9. ELDER GRAVEYARD', color: '#e2e8f0', r: 10, g: 10, b: 12, fog: 0.084, bossName: 'Bone Colossus (โครงกระดูกยักษ์โบราณ)', bossColor: 0x475569, bossGlow: 0xf8fafc, bossScale: 1.45 },
+        { id: 9, name: '10. THE HADAL VOID', color: '#e879f9', r: 12, g: 2, b: 18, fog: 0.090, bossName: 'Void Sovereign (จ้าวแห่งความว่างเปล่า)', bossColor: 0x2e1065, bossGlow: 0xe879f9, bossScale: 1.55 }
+      ];
+
+      // 50 Distinct Deep-Sea Creature Species — Every single one has its own unique 3D anatomy & proportions!
+      const CREATURE_SPECIES = [
+        { id: 0,  name: 'Great White Stalker',   type: 'shark', color: 0x334155, glow: 0x38bdf8, shape: [1.0, 1.0, 1.0], part: 'twinFin' },
+        { id: 1,  name: 'Goblin Shark',          type: 'shark', color: 0x882936, glow: 0xf43f5e, shape: [1.05, 0.9, 0.85], part: 'goblin' },
+        { id: 2,  name: 'Frilled Shark',         type: 'shark', color: 0x1e293b, glow: 0xef4444, shape: [1.42, 0.62, 0.65], part: 'frilled' },
+        { id: 3,  name: 'Greenland Sleeper',     type: 'shark', color: 0x3f4f44, glow: 0xa3e635, shape: [1.15, 1.2, 1.2], part: 'armorPlates' },
+        { id: 4,  name: 'Ghost Chimaera',        type: 'shark', color: 0x94a3b8, glow: 0x34d399, shape: [0.95, 0.85, 0.85], part: 'chimaera' },
+        { id: 5,  name: 'Sixgill Hunter',        type: 'shark', color: 0x475569, glow: 0x60a5fa, shape: [1.15, 1.05, 1.1], part: 'tripleEye' },
+        { id: 6,  name: 'Abyssal Hammerhead',    type: 'shark', color: 0x3f4e5c, glow: 0x22d3ee, shape: [1.0, 0.95, 1.05], part: 'hammer' },
+        { id: 7,  name: 'Viperfish Stalker',     type: 'shark', color: 0x0f172a, glow: 0x38bdf8, shape: [1.3, 0.68, 0.7], part: 'saberFangs' },
+        { id: 8,  name: 'Coelacanth Elder',      type: 'shark', color: 0x1e3a8a, glow: 0x93c5fd, shape: [0.95, 1.15, 1.05], part: 'crownSpikes' },
+
+        { id: 9,  name: 'Oculus Jellyfish',      type: 'jellyfish', color: 0x67b7cf, glow: 0x38bdf8, shape: [1.0, 1.0, 1.0], part: 'haloRing' },
+        { id: 10, name: 'Bloodbelly Medusa',     type: 'jellyfish', color: 0xbe123c, glow: 0xfb7185, shape: [1.2, 0.85, 1.2], part: 'crownSpikes' },
+        { id: 11, name: 'Phantom Eye Jelly',     type: 'jellyfish', color: 0xa855f7, glow: 0xe879f9, shape: [1.1, 1.25, 1.1], part: 'tripleEye' },
+        { id: 12, name: 'Crystal Siphonophore',  type: 'jellyfish', color: 0x38bdf8, glow: 0xe0f2fe, shape: [0.85, 1.45, 0.85], part: 'doubleHalo' },
+        { id: 13, name: 'Crown Atolla Jelly',    type: 'jellyfish', color: 0xf43f5e, glow: 0xfbbf24, shape: [1.3, 0.75, 1.3], part: 'lanternRing' },
+        { id: 14, name: 'Void Watcher Jelly',    type: 'jellyfish', color: 0x4c1d95, glow: 0xc084fc, shape: [1.25, 1.25, 1.25], part: 'horns' },
+
+        { id: 15, name: 'Abyssal Anglerfish',    type: 'angler', color: 0x2c1e24, glow: 0x38bdf8, shape: [1.0, 1.0, 1.0], part: 'singleLure' },
+        { id: 16, name: 'Blackdevil Seadevil',   type: 'angler', color: 0x090d16, glow: 0xef4444, shape: [1.15, 1.15, 1.15], part: 'horns' },
+        { id: 17, name: 'Fanfin Devil',          type: 'angler', color: 0x3b0764, glow: 0xe879f9, shape: [0.95, 1.1, 0.95], part: 'chimaera' },
+        { id: 18, name: 'Footballfish',          type: 'angler', color: 0x451a03, glow: 0xf59e0b, shape: [1.25, 1.35, 1.25], part: 'armorPlates' },
+        { id: 19, name: 'Wolftrap Angler',       type: 'angler', color: 0x1e1b4b, glow: 0x60a5fa, shape: [1.2, 0.9, 1.1], part: 'saberFangs' },
+        { id: 20, name: 'Crimson Lure',          type: 'angler', color: 0x7f1d1d, glow: 0xf87171, shape: [1.05, 1.05, 1.05], part: 'doubleLure' },
+        { id: 21, name: 'Dragonfish Predator',   type: 'angler', color: 0x4c0519, glow: 0xfb7185, shape: [1.35, 0.78, 0.85], part: 'lanternRing' },
+        { id: 22, name: 'Fangtooth Nightmare',   type: 'angler', color: 0x27272a, glow: 0xfef08a, shape: [0.9, 1.15, 1.0], part: 'crownSpikes' },
+
+        { id: 23, name: 'Vampire Squid',         type: 'vampireSquid', color: 0x3b121c, glow: 0xef4444, shape: [1.0, 1.0, 1.0], part: 'horns' },
+        { id: 24, name: 'Glass Cranchiid',       type: 'vampireSquid', color: 0x0284c7, glow: 0x7dd3fc, shape: [0.85, 1.3, 0.85], part: 'haloRing' },
+        { id: 25, name: 'Humboldt Horror',       type: 'vampireSquid', color: 0x991b1b, glow: 0xfca5a5, shape: [1.25, 1.15, 1.25], part: 'saberFangs' },
+        { id: 26, name: 'Bigfin Magnapinna',     type: 'vampireSquid', color: 0x312e81, glow: 0xa5b4fc, shape: [1.0, 1.55, 1.0], part: 'chimaera' },
+        { id: 27, name: 'Cockatoo Squid',        type: 'vampireSquid', color: 0x0f766e, glow: 0x5eead4, shape: [0.95, 1.05, 0.95], part: 'ribbonCrest' },
+        { id: 28, name: 'Firefly Squid',         type: 'vampireSquid', color: 0x1d4ed8, glow: 0x38bdf8, shape: [0.85, 0.9, 0.85], part: 'lanternRing' },
+
+        { id: 29, name: 'Silver Oarfish',        type: 'oarfish', color: 0x94a3b8, glow: 0x38bdf8, shape: [1.0, 1.0, 1.0], part: 'ribbonCrest' },
+        { id: 30, name: 'Golden Ribbonfish',     type: 'oarfish', color: 0xd97706, glow: 0xfde047, shape: [1.15, 1.1, 1.0], part: 'haloRing' },
+        { id: 31, name: 'Pale Sea Serpent',      type: 'oarfish', color: 0xcbd5e1, glow: 0xffffff, shape: [1.3, 0.85, 1.1], part: 'horns' },
+        { id: 32, name: 'Void Ribbon',           type: 'oarfish', color: 0x6b21a8, glow: 0xe879f9, shape: [1.2, 1.15, 1.0], part: 'lanternRing' },
+        { id: 33, name: 'Blood Serpent',         type: 'oarfish', color: 0x9f1239, glow: 0xf43f5e, shape: [1.25, 1.05, 1.15], part: 'armorPlates' },
+        { id: 34, name: 'Lancetfish Hunter',     type: 'oarfish', color: 0x475569, glow: 0x60a5fa, shape: [0.92, 1.25, 1.0], part: 'saberFangs' },
+
+        { id: 35, name: 'Japanese Spider Crab',  type: 'crab', color: 0x7c2d12, glow: 0xfbbf24, shape: [1.0, 1.0, 1.0], part: 'crownSpikes' },
+        { id: 36, name: 'Yeti Vent Crab',        type: 'crab', color: 0xe2e8f0, glow: 0x38bdf8, shape: [1.1, 0.9, 1.1], part: 'chimaera' },
+        { id: 37, name: 'Abyssal King Crab',     type: 'crab', color: 0x991b1b, glow: 0xef4444, shape: [1.25, 1.15, 1.2], part: 'horns' },
+        { id: 38, name: 'Ironclad Squat Crab',   type: 'crab', color: 0x334155, glow: 0x94a3b8, shape: [1.15, 0.85, 1.25], part: 'armorPlates' },
+        { id: 39, name: 'Bone Spider Crab',      type: 'crab', color: 0x78716c, glow: 0xfef08a, shape: [0.95, 1.2, 1.0], part: 'tripleEye' },
+
+        { id: 40, name: 'Electric Moray Swarm',  type: 'eels', color: 0x0f172a, glow: 0x38bdf8, shape: [1.0, 1.0, 1.0], part: 'lanternRing' },
+        { id: 41, name: 'Gulper Eel Pack',       type: 'eels', color: 0x1e293b, glow: 0x818cf8, shape: [1.25, 1.15, 1.1], part: 'saberFangs' },
+        { id: 42, name: 'Snipe Eel Swarm',       type: 'eels', color: 0x064e3b, glow: 0x34d399, shape: [1.35, 0.75, 0.8], part: 'goblin' },
+        { id: 43, name: 'Hagfish Frenzy',        type: 'eels', color: 0x701a75, glow: 0xe879f9, shape: [0.95, 1.2, 1.1], part: 'frilled' },
+        { id: 44, name: 'Volt Conger Pack',      type: 'eels', color: 0x0369a1, glow: 0x22d3ee, shape: [1.15, 1.0, 1.05], part: 'doubleHalo' },
+
+        { id: 45, name: 'Giant Pacific Octopus', type: 'octopus', color: 0x542c39, glow: 0xfbbf24, shape: [1.0, 1.0, 1.0], part: 'crownSpikes' },
+        { id: 46, name: 'Blue-Ringed Horror',    type: 'octopus', color: 0xca8a04, glow: 0x38bdf8, shape: [0.85, 0.9, 0.85], part: 'doubleHalo' },
+        { id: 47, name: 'Mimic Abyssal Octopus', type: 'octopus', color: 0x1e293b, glow: 0xa855f7, shape: [1.15, 1.1, 1.1], part: 'horns' },
+        { id: 48, name: 'Dumbo Void Octopus',    type: 'octopus', color: 0x6d28d9, glow: 0xe879f9, shape: [0.95, 1.2, 0.95], part: 'chimaera' },
+        { id: 49, name: 'Crimson Tentacle',      type: 'octopus', color: 0x881337, glow: 0xf43f5e, shape: [1.25, 1.15, 1.2], part: 'tripleEye' }
+      ];
+
+      const state = {
+        phase: 'title',
+        depth: 100,
+        nextUpgradeDepth: 250,
+        lastOfferedIds: [],
+        power: 100,
+        oxygen: 100,
+        hull: 100,
+        sanity: 100,
+        fog: 0.06,
+        leaking: false,
+        lightOn: true,
+        sonarOn: true,
+        silentMode: false,
+        sonarAngle: 0,
+        aimX: 0.5,
+        aimY: 0.5,
+        isWiping: false,
+        wiperAngle: 0,
+        shake: 0,
+        lightning: 0,
+        lightningTimer: 9,
+        scareLevel: 0,
+        heartbeatAccum: 0,
+        creakAccum: 5,
+        waterphoneAccum: 14,
+        radioTimer: 0,
+        cracks: [],
+        droplets: Array.from({ length: 42 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5 })),
+        shark: null,
+        jellyfish: null,
+        leviathan: null,
+        octopus: null,
+        angler: null,
+        vampireSquid: null,
+        oarfish: null,
+        crab: null,
+        eels: null,
+        kraken: null,
+        upgradeCount: 0,
+        lastDimIndex: 0,
+        installedUpgrades: [],
+        flares: 2,
+        activeFlare: null,
+        supplyPod: null,
+        autoWipeTimer: 7,
+        isopods: [],
+        jumpscareMonster: null,
+        jumpscareTimer: 0,
+        globalEncounterTimer: 7.5,
+        octopusCooldown: 24,
+        isopodCooldown: 16,
+        mods: {
+          powerDrain: 1.0, lightPower: 1.0, repelSpeed: 1.0, dmgMult: 1.0,
+          o2Drain: 1.0, psychicResist: 1.0, fogRate: 1.0, wipeMult: 1.0,
+          sonarDrain: 1.0, sonarSpeed: 1.0, crankGain: 11, descentSpeed: 1.0,
+          bioSonar: false, thermalGen: 0, hullRegen: 0, sanityRegen: 0, stealth: 1.0,
+          empLight: false, kineticGen: 0, leakResist: 1.0, breatherBonus: 0, adrenaline: false, uvWipe: 0,
+          lightningCharge: 0, lightDrain: 1.0, silentCrank: false, emergencyBat: 0, leakDmgMult: 1.0,
+          oneTapPeel: false, patchHeal: 8, beamRadius: 0, nightVis: false, autoWipe: false,
+          o2Regen: 1.0, noAimPull: false, alwaysSanityRegen: 0, milestoneBonus: 0, flareDur: 1.0, cursedDrain: 0
+        }
+      };
+
+      // ---------- Three.js Scene Objects ----------
+      let renderer, scene, camera, floodlight, lightCone, ambientLight, cabinLight, lightningLight;
+      let renderTarget, postScene, postCam, postMat;
+      let gaugeNeedle, silentLever, wiperArm, seafloorGroup;
+      let particlePoints, particlePositions;
+      let rockPillars = [];
+      let fishGroup = [];
+      let sharkRig, jellyRig, leviathanRig, octopusRig, anglerRig, squidRig, oarfishRig, crabRig, eelsRig, krakenRig, dashLedMat;
+      let flareGroup, flareLight, supplyMesh;
+      let isopodMeshes = [];
+      let sunRayGroup;
+
+      let rearRenderer, rearScene, rearCam, rearJellyMesh;
+
+      function buildFishModel(skinTex) {
+        const g = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ map: skinTex, color: 0x6ba5bd, roughness: 0.35 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), mat);
+        body.scale.set(2.1, 0.72, 0.45);
+        g.add(body);
+
+        // Clear eyes on the front (+X) head
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        [-1, 1].forEach((side) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), eyeMat);
+          eye.position.set(0.24, 0.03, side * 0.055);
+          g.add(eye);
+        });
+
+        // Dorsal fin
+        const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 4), mat);
+        dorsal.position.set(-0.02, 0.13, 0);
+        dorsal.rotation.z = 0.4;
+        dorsal.scale.set(1, 1, 0.25);
+        g.add(dorsal);
+
+        // Pivoted tail fin at the back (-X)
+        const tailPivot = new THREE.Group();
+        tailPivot.position.x = -0.28;
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.24, 4), mat);
+        tail.rotation.z = -Math.PI / 2;
+        tail.position.x = -0.11;
+        tail.scale.set(1, 1, 0.25);
+        tailPivot.add(tail);
+        g.add(tailPivot);
+        g.userData.tail = tailPivot;
+        return g;
+      }
+
+      // Seamless Single-Mesh 3D Shark with Real-Time Spine Vertex Deformation (Zero Gaps!)
+      function buildArticulatedShark(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.14, color: 0x2a3e4a, roughness: 0.48, metalness: 0.15
+        });
+        const bellyMat = new THREE.MeshStandardMaterial({ map: skinTex, color: 0x768c9c, roughness: 0.6 });
+        const toothMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 });
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0x1e293b, roughness: 0.08 });
+
+        const profile = [
+          new THREE.Vector2(0.01, 2.4),
+          new THREE.Vector2(0.38, 2.0),
+          new THREE.Vector2(0.72, 1.35),
+          new THREE.Vector2(0.95, 0.4),
+          new THREE.Vector2(0.90, -0.5),
+          new THREE.Vector2(0.68, -1.4),
+          new THREE.Vector2(0.42, -2.2),
+          new THREE.Vector2(0.22, -2.9),
+          new THREE.Vector2(0.06, -3.4)
+        ];
+        const bodyGeo = new THREE.LatheGeometry(profile, 22);
+        bodyGeo.rotateZ(-Math.PI / 2);
+        const pos = bodyGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          pos.setY(i, pos.getY(i) * 0.96);
+          pos.setZ(i, pos.getZ(i) * 0.72);
+        }
+        bodyGeo.computeVertexNormals();
+        const basePos = new Float32Array(pos.array);
+
+        const bodyMesh = new THREE.Mesh(bodyGeo, skinMat);
+        root.add(bodyMesh);
+
+        const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.45, 6), skinMat);
+        dorsal.position.set(0.1, 1.05, 0);
+        dorsal.rotation.z = 0.42;
+        dorsal.scale.set(1.1, 1, 0.35);
+        root.add(dorsal);
+
+        [-1, 1].forEach((side) => {
+          const pec = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.4, 5), skinMat);
+          pec.position.set(0.35, -0.42, side * 0.75);
+          pec.rotation.x = side * 1.25;
+          pec.rotation.z = 0.38;
+          pec.scale.set(1, 1, 0.35);
+          root.add(pec);
+
+          const pelvic = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 4), skinMat);
+          pelvic.position.set(-1.1, -0.42, side * 0.35);
+          pelvic.rotation.x = side * 1.1;
+          pelvic.rotation.z = 0.4;
+          root.add(pelvic);
+
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), eyeMat);
+          eye.position.set(1.62, 0.22, side * 0.46);
+          root.add(eye);
+
+          for (let g = 0; g < 5; g++) {
+            const gill = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.48, 0.05), new THREE.MeshBasicMaterial({ color: 0x040709 }));
+            gill.position.set(0.85 - g * 0.13, -0.05, side * 0.66);
+            gill.rotation.z = 0.2;
+            root.add(gill);
+          }
+        });
+
+        const tailGroup = new THREE.Group();
+        tailGroup.position.set(-3.2, 0, 0);
+        const tailUp = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.7, 5), skinMat);
+        tailUp.position.set(-0.35, 0.55, 0);
+        tailUp.rotation.z = 0.55;
+        tailUp.scale.set(0.35, 1, 0.22);
+        tailGroup.add(tailUp);
+        const tailDn = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.05, 5), skinMat);
+        tailDn.position.set(-0.25, -0.35, 0);
+        tailDn.rotation.z = 2.4;
+        tailDn.scale.set(0.35, 1, 0.22);
+        tailGroup.add(tailDn);
+        root.add(tailGroup);
+
+        for (let i = 0; i < 12; i++) {
+          const ang = -1.2 + (i / 11) * 2.4;
+          const t = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 4), toothMat);
+          t.position.set(1.55 + Math.cos(ang) * 0.52, -0.14, Math.sin(ang) * 0.42);
+          t.rotation.z = Math.PI;
+          root.add(t);
+        }
+
+        const lowerJaw = new THREE.Group();
+        lowerJaw.position.set(1.0, -0.26, 0);
+        const jawGeo = new THREE.ConeGeometry(0.55, 1.35, 12);
+        jawGeo.rotateZ(-Math.PI / 2);
+        const jawMesh = new THREE.Mesh(jawGeo, bellyMat);
+        jawMesh.scale.set(1, 0.34, 0.72);
+        jawMesh.position.x = 0.62;
+        lowerJaw.add(jawMesh);
+        for (let i = 0; i < 10; i++) {
+          const ang = -1.1 + (i / 9) * 2.2;
+          const t = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.19, 4), toothMat);
+          t.position.set(0.55 + Math.cos(ang) * 0.48, 0.12, Math.sin(ang) * 0.34);
+          lowerJaw.add(t);
+        }
+        root.add(lowerJaw);
+
+        // Species-specific 3D Anatomical Variant Parts (toggled per shark species!)
+        const goblinBlade = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 0.36), skinMat);
+        goblinBlade.position.set(2.55, 0.25, 0);
+        goblinBlade.visible = false;
+        root.add(goblinBlade);
+
+        const hammerGroup = new THREE.Group();
+        const hammerBar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.26, 2.35), skinMat);
+        hammerBar.position.set(1.85, 0.15, 0);
+        hammerGroup.add(hammerBar);
+        [-1, 1].forEach((side) => {
+          const hEye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), eyeMat);
+          hEye.position.set(1.85, 0.16, side * 1.18);
+          hammerGroup.add(hEye);
+        });
+        hammerGroup.visible = false;
+        root.add(hammerGroup);
+
+        const frillCollar = new THREE.Mesh(
+          new THREE.TorusGeometry(0.75, 0.14, 8, 18),
+          new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.6 })
+        );
+        frillCollar.rotation.y = Math.PI / 2;
+        frillCollar.position.set(0.65, 0.05, 0);
+        frillCollar.visible = false;
+        root.add(frillCollar);
+
+        const chimaeraWings = new THREE.Group();
+        [-1, 1].forEach((side) => {
+          const wing = new THREE.Mesh(new THREE.ConeGeometry(0.85, 2.2, 4), skinMat);
+          wing.position.set(0.25, -0.2, side * 1.15);
+          wing.rotation.x = side * 1.48;
+          wing.scale.set(1.2, 1, 0.15);
+          chimaeraWings.add(wing);
+        });
+        chimaeraWings.visible = false;
+        root.add(chimaeraWings);
+
+        return { root, bodyMesh, basePos, tailGroup, lowerJaw, goblinBlade, hammerGroup, frillCollar, chimaeraWings };
+      }
+
+      // Sculpted Fluted-Bell 3D Oculus Jellyfish
+      function buildArticulatedJellyfish(eyeTex, skinTex) {
+        const root = new THREE.Group();
+        const bellMat = new THREE.MeshStandardMaterial({
+          map: skinTex, color: 0x67b7cf, emissive: 0x0e3a4a, emissiveIntensity: 0.78,
+          transparent: true, opacity: 0.56, roughness: 0.18, side: THREE.DoubleSide
+        });
+        const bellPts = [
+          new THREE.Vector2(0.01, 1.45),
+          new THREE.Vector2(0.65, 1.32),
+          new THREE.Vector2(1.15, 0.92),
+          new THREE.Vector2(1.32, 0.38),
+          new THREE.Vector2(1.18, 0.08)
+        ];
+        const bell = new THREE.Mesh(new THREE.LatheGeometry(bellPts, 24), bellMat);
+        root.add(bell);
+
+        const eyeMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.66, 24, 24),
+          new THREE.MeshStandardMaterial({ map: eyeTex, emissive: 0x164e63, emissiveMap: eyeTex, emissiveIntensity: 0.65, roughness: 0.08 })
+        );
+        eyeMesh.position.set(0, 0.45, 0.35);
+        eyeMesh.rotation.y = -Math.PI / 2;
+        root.add(eyeMesh);
+
+        // Frilled inner oral arms
+        const oralMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8, emissive: 0x0c4a6e, emissiveIntensity: 0.6,
+          transparent: true, opacity: 0.4, side: THREE.DoubleSide
+        });
+        for (let o = 0; o < 4; o++) {
+          const oa = new THREE.Mesh(roughenGeometry(new THREE.CylinderGeometry(0.18, 0.04, 2.2, 8, 6, true), 0.08), oralMat);
+          oa.position.set(Math.cos((o / 4) * Math.PI * 2) * 0.25, -0.8, Math.sin((o / 4) * Math.PI * 2) * 0.25);
+          root.add(oa);
+        }
+
+        const tentacles = [];
+        const tentMat = new THREE.MeshStandardMaterial({
+          color: 0xa5e6f7, emissive: 0x083344, emissiveIntensity: 0.5, transparent: true, opacity: 0.54
+        });
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2;
+          const rad = 0.3 + (i % 3) * 0.32;
+          const tentBase = new THREE.Group();
+          tentBase.position.set(Math.cos(ang) * rad, 0.1, Math.sin(ang) * rad);
+          const joints = [];
+          let parent = tentBase;
+          for (let j = 0; j < 7; j++) {
+            const pivot = new THREE.Group();
+            if (j > 0) pivot.position.y = -0.5;
+            const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.042 - j * 0.004, 0.032 - j * 0.004, 0.52, 6), tentMat);
+            seg.position.y = -0.26;
+            pivot.add(seg);
+            parent.add(pivot);
+            joints.push(pivot);
+            parent = pivot;
+          }
+          root.add(tentBase);
+          tentacles.push({ joints, phase: i * 0.65 });
+        }
+        return { root, bell, eyeMesh, tentacles };
+      }
+
+      // Sculpted 3D Octopus with 8 Suction-Cup Arms
+      function buildArticulatedOctopus(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.08, color: 0x542c39, roughness: 0.45
+        });
+        const suckerMat = new THREE.MeshStandardMaterial({ color: 0xc299a6, roughness: 0.6 });
+
+        const mantle = new THREE.Mesh(roughenGeometry(new THREE.SphereGeometry(0.55, 16, 14), 0.03), skinMat);
+        mantle.scale.set(0.9, 1.35, 0.85);
+        mantle.position.y = 0.45;
+        root.add(mantle);
+
+        [-1, 1].forEach((side) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0x713f12 }));
+          eye.position.set(side * 0.25, 0.05, 0.38);
+          root.add(eye);
+        });
+
+        const arms = [];
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          const armBase = new THREE.Group();
+          armBase.position.set(Math.cos(ang) * 0.28, -0.05, Math.sin(ang) * 0.25);
+          armBase.rotation.z = ang - Math.PI / 2;
+          const joints = [];
+          let parent = armBase;
+          for (let j = 0; j < 5; j++) {
+            const pivot = new THREE.Group();
+            if (j > 0) pivot.position.y = -0.38;
+            const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.09 - j * 0.015, 0.075 - j * 0.014, 0.4, 7), skinMat);
+            seg.position.y = -0.2;
+            pivot.add(seg);
+            const sucker = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.04, 8), suckerMat);
+            sucker.rotation.x = Math.PI / 2;
+            sucker.position.set(0, -0.2, 0.07);
+            pivot.add(sucker);
+            parent.add(pivot);
+            joints.push(pivot);
+            parent = pivot;
+          }
+          root.add(armBase);
+          arms.push({ armBase, joints, phase: i * 0.8 });
+        }
+        return { root, arms };
+      }
+
+      // Seamless Single-Mesh Colossal 3D Leviathan with Real-Time Spine Deformation
+      function buildArticulatedLeviathan(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.35, color: 0x0e1922, roughness: 0.85
+        });
+        const teethMat = new THREE.MeshStandardMaterial({ color: 0xdbe7ef, emissive: 0x1e293b, roughness: 0.25 });
+        const lureMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+        const profile = [
+          new THREE.Vector2(0.05, 5.5),
+          new THREE.Vector2(2.6, 4.2),
+          new THREE.Vector2(4.1, 1.5),
+          new THREE.Vector2(4.2, -3.5),
+          new THREE.Vector2(3.6, -9.5),
+          new THREE.Vector2(2.8, -16.0),
+          new THREE.Vector2(1.8, -22.0),
+          new THREE.Vector2(0.4, -27.0)
+        ];
+        const bodyGeo = roughenGeometry(new THREE.LatheGeometry(profile, 22), 0.28);
+        bodyGeo.rotateZ(-Math.PI / 2);
+        const basePos = new Float32Array(bodyGeo.attributes.position.array);
+        const bodyMesh = new THREE.Mesh(bodyGeo, skinMat);
+        root.add(bodyMesh);
+
+        [-1, 1].forEach((side) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), new THREE.MeshBasicMaterial({ color: 0xbae6fd }));
+          eye.position.set(2.4, 2.0, side * 2.8);
+          root.add(eye);
+        });
+
+        for (let i = 0; i < 20; i++) {
+          const a = -1.4 + (i / 19) * 2.8;
+          const fang = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.35, 5), teethMat);
+          fang.position.set(3.2 + Math.cos(a) * 2.6, 0.1, Math.sin(a) * 2.6);
+          fang.rotation.z = Math.PI;
+          root.add(fang);
+        }
+
+        const lowerJaw = new THREE.Group();
+        lowerJaw.position.set(0.2, -1.2, 0);
+        const jawMesh = new THREE.Mesh(roughenGeometry(new THREE.SphereGeometry(3.4, 18, 14), 0.25), skinMat);
+        jawMesh.scale.set(1.4, 0.42, 0.85);
+        jawMesh.position.set(2.4, -0.4, 0);
+        lowerJaw.add(jawMesh);
+        for (let i = 0; i < 18; i++) {
+          const a = -1.35 + (i / 17) * 2.7;
+          const fang = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.25, 5), teethMat);
+          fang.position.set(2.8 + Math.cos(a) * 2.5, 0.45, Math.sin(a) * 2.5);
+          lowerJaw.add(fang);
+        }
+        for (let b = -2; b <= 2; b++) {
+          const barbel = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.01, 2.4, 6), skinMat);
+          barbel.position.set(3.4, -1.5, b * 0.75);
+          const tip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), lureMat);
+          tip.position.y = -1.2;
+          barbel.add(tip);
+          lowerJaw.add(barbel);
+        }
+        root.add(lowerJaw);
+
+        return { root, bodyMesh, basePos, lowerJaw };
+      }
+
+      // Sculpted 3D Abyssal Anglerfish with Glowing Esca Lure & Needle-Fang Jaw
+      function buildArticulatedAngler(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.14, color: 0x2c1e24, roughness: 0.65
+        });
+        const toothMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 });
+
+        const body = new THREE.Mesh(roughenGeometry(new THREE.SphereGeometry(1.1, 18, 14), 0.08), skinMat);
+        body.scale.set(1.25, 1.05, 0.95);
+        root.add(body);
+
+        // Glowing Fishing Rod (Illicium + Esca Light)
+        const rod = new THREE.Group();
+        rod.position.set(0.55, 0.95, 0);
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.6, 8), skinMat);
+        stalk.rotation.z = -0.75;
+        stalk.position.set(0.55, 0.45, 0);
+        rod.add(stalk);
+
+        const lureMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const lure = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), lureMat);
+        lure.position.set(1.25, 0.72, 0);
+        const lureLight = new THREE.PointLight(0x38bdf8, 2.2, 8);
+        lure.add(lureLight);
+        rod.add(lure);
+        root.add(rod);
+
+        // Sunken milky eyes
+        [-1, 1].forEach((side) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xcbd5e1 }));
+          eye.position.set(0.85, 0.35, side * 0.55);
+          root.add(eye);
+        });
+
+        // Hinged Needle-Fang Lower Jaw
+        const lowerJaw = new THREE.Group();
+        lowerJaw.position.set(0.45, -0.35, 0);
+        const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.85, 14, 10), skinMat);
+        jaw.scale.set(1.1, 0.35, 0.85);
+        jaw.position.x = 0.5;
+        lowerJaw.add(jaw);
+        for (let i = 0; i < 12; i++) {
+          const a = -1.2 + (i / 11) * 2.4;
+          const fang = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.36, 4), toothMat);
+          fang.position.set(0.65 + Math.cos(a) * 0.65, 0.22, Math.sin(a) * 0.58);
+          lowerJaw.add(fang);
+        }
+        root.add(lowerJaw);
+
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 5), skinMat);
+        tail.rotation.z = -Math.PI / 2;
+        tail.position.x = -1.45;
+        tail.scale.set(1, 1, 0.3);
+        root.add(tail);
+
+        return { root, rod, lowerJaw, tail };
+      }
+
+      // Sculpted 3D Vampire Squid with Ear Fins, Glowing Crimson Eyes & 8 Bioluminescent Arms
+      function buildArticulatedVampireSquid(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.08, color: 0x3b121c, roughness: 0.45
+        });
+        const mantle = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.2, 16), skinMat);
+        mantle.position.y = 1.0;
+        root.add(mantle);
+
+        // Ear fins
+        [-1, 1].forEach((side) => {
+          const fin = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.75, 4), skinMat);
+          fin.position.set(side * 0.55, 1.5, 0);
+          fin.rotation.z = -side * 1.1;
+          root.add(fin);
+
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+          eye.position.set(side * 0.36, 0.2, 0.48);
+          root.add(eye);
+        });
+
+        const arms = [];
+        const tipMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const armPivot = new THREE.Group();
+          armPivot.position.set(Math.cos(a) * 0.35, -0.05, Math.sin(a) * 0.35);
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.015, 2.1, 6), skinMat);
+          arm.position.y = -1.05;
+          armPivot.add(arm);
+          const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), tipMat);
+          tip.position.y = -2.05;
+          armPivot.add(tip);
+          root.add(armPivot);
+          arms.push({ armPivot, phase: i * 0.7 });
+        }
+        return { root, arms };
+      }
+
+      // 1. Seamless 3D Abyssal Oarfish (Gleaming silver ribbon + crimson crest)
+      function buildOarfish(skinTex) {
+        const root = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({
+          map: skinTex, color: 0x94a3b8, metalness: 0.65, roughness: 0.22
+        });
+        const crestMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x450a0a, roughness: 0.4 });
+        const pts = [
+          new THREE.Vector2(0.01, 4.5), new THREE.Vector2(0.45, 3.8),
+          new THREE.Vector2(0.5, 1.0), new THREE.Vector2(0.4, -2.5),
+          new THREE.Vector2(0.22, -5.5), new THREE.Vector2(0.03, -7.5)
+        ];
+        const geo = new THREE.LatheGeometry(pts, 14);
+        geo.rotateZ(-Math.PI / 2);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) * 0.25);
+        geo.computeVertexNormals();
+        const basePos = new Float32Array(pos.array);
+        const mesh = new THREE.Mesh(geo, bodyMat);
+        root.add(mesh);
+
+        // Crimson dorsal crest
+        for (let c = 0; c < 4; c++) {
+          const feather = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.9 - c * 0.15, 4), crestMat);
+          feather.position.set(3.9 - c * 0.22, 0.55, 0);
+          feather.rotation.z = 0.45;
+          root.add(feather);
+        }
+        return { root, mesh, basePos };
+      }
+
+      // 2. Detailed 3D Giant Spider Crab (Armored carapace + 2 claws + 6 jointed legs)
+      function buildGiantCrab(skinTex) {
+        const root = new THREE.Group();
+        const shellMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.12, color: 0x7c2d12, roughness: 0.48
+        });
+        const carapace = new THREE.Mesh(roughenGeometry(new THREE.SphereGeometry(0.65, 14, 12), 0.06), shellMat);
+        carapace.scale.set(1.15, 0.65, 1.0);
+        root.add(carapace);
+
+        [-1, 1].forEach((side) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          eye.position.set(side * 0.22, 0.22, 0.52);
+          root.add(eye);
+        });
+
+        const claws = [];
+        [-1, 1].forEach((side) => {
+          const clawArm = new THREE.Group();
+          clawArm.position.set(side * 0.65, 0.05, 0.35);
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.9, 7), shellMat);
+          arm.rotation.z = side * 0.8;
+          arm.position.set(side * 0.3, 0.2, 0.2);
+          clawArm.add(arm);
+          const pincer = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 5), shellMat);
+          pincer.position.set(side * 0.65, 0.45, 0.35);
+          pincer.rotation.x = Math.PI / 2;
+          clawArm.add(pincer);
+          root.add(clawArm);
+          claws.push(clawArm);
+
+          for (let l = 0; l < 3; l++) {
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.015, 1.45, 6), shellMat);
+            leg.position.set(side * (0.75 + l * 0.12), -0.35, 0.1 - l * 0.35);
+            leg.rotation.z = -side * 0.65;
+            root.add(leg);
+          }
+        });
+        return { root, claws };
+      }
+
+      // 3. 3D Electric Moray Eel Swarm
+      function buildEelSwarm(skinTex) {
+        const root = new THREE.Group();
+        const eels = [];
+        const eelMat = new THREE.MeshStandardMaterial({
+          map: skinTex, color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.25
+        });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
+        for (let e = 0; e < 5; e++) {
+          const pts = [
+            new THREE.Vector2(0.01, 1.6), new THREE.Vector2(0.14, 1.2),
+            new THREE.Vector2(0.13, 0.0), new THREE.Vector2(0.09, -1.2), new THREE.Vector2(0.01, -2.0)
+          ];
+          const geo = new THREE.LatheGeometry(pts, 10);
+          geo.rotateZ(-Math.PI / 2);
+          const basePos = new Float32Array(geo.attributes.position.array);
+          const mesh = new THREE.Mesh(geo, eelMat);
+          mesh.position.set((e - 2) * 1.1, Math.sin(e * 1.7) * 0.9, (e % 2) * -0.8);
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), eyeMat);
+          eye.position.set(1.3, 0.05, 0.08);
+          mesh.add(eye);
+          root.add(mesh);
+          eels.push({ mesh, basePos, phase: e * 1.3 });
+        }
+        return { root, eels };
+      }
+
+      // 4. 3D Colossal Kraken Tentacles
+      function buildKrakenTentacles(skinTex) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.18, color: 0x3b1322, roughness: 0.42
+        });
+        const suckerMat = new THREE.MeshStandardMaterial({ color: 0xd6b4c0, roughness: 0.5 });
+        const arms = [];
+        for (let a = 0; a < 3; a++) {
+          const base = new THREE.Group();
+          base.position.set((a - 1) * 3.8, -5.5, -6.5 - (a % 2) * 2.0);
+          const joints = [];
+          let parent = base;
+          for (let j = 0; j < 7; j++) {
+            const pivot = new THREE.Group();
+            if (j > 0) pivot.position.y = 1.35;
+            const rTop = Math.max(0.12, 0.68 - j * 0.08);
+            const rBot = Math.max(0.18, 0.78 - j * 0.08);
+            const seg = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 1.45, 10), skinMat);
+            seg.position.y = 0.72;
+            pivot.add(seg);
+            const sucker = new THREE.Mesh(new THREE.SphereGeometry(rTop * 0.35, 6, 6), suckerMat);
+            sucker.position.set(0, 0.72, rTop * 0.85);
+            pivot.add(sucker);
+            parent.add(pivot);
+            joints.push(pivot);
+            parent = pivot;
+          }
+          root.add(base);
+          arms.push({ base, joints, phase: a * 1.8 });
+        }
+        return { root, arms };
+      }
+
+      function buildIsopodModel(skinTex) {
+        const g = new THREE.Group();
+        const shellMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.05, color: 0x5c3a46, roughness: 0.55
+        });
+        const body = new THREE.Mesh(roughenGeometry(new THREE.SphereGeometry(0.26, 14, 12), 0.02), shellMat);
+        body.scale.set(0.75, 1.38, 0.4);
+        g.add(body);
+        for (let i = -3; i <= 3; i++) {
+          [-1, 1].forEach((side) => {
+            const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.008, 0.26, 5), shellMat);
+            leg.position.set(side * 0.2, i * 0.08, -0.02);
+            leg.rotation.z = side * 1.1;
+            g.add(leg);
+          });
+        }
+        return g;
+      }
+
+      function initThree() {
+        const metalTex = makeRustedMetalTexture();
+        const skinTex = makeAbyssalSkinTexture('#1a262e', '#080e12', '#030608');
+        const eyeTex = makeBloodshotEyeTexture();
+
+        renderer = new THREE.WebGLRenderer({ canvas: mainCanvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x020c12);
+        scene.fog = new THREE.FogExp2(0x020c12, 0.068);
+
+        camera = new THREE.PerspectiveCamera(78, 1, 0.1, 130);
+        camera.position.set(0, 0, 0);
+
+        ambientLight = new THREE.AmbientLight(0x163847, 0.28);
+        scene.add(ambientLight);
+
+        cabinLight = new THREE.PointLight(0xdc2626, 0.55, 6);
+        cabinLight.position.set(-1.1, 1.2, -0.8);
+        scene.add(cabinLight);
+
+        lightningLight = new THREE.DirectionalLight(0xbbe6ff, 0);
+        lightningLight.position.set(0, 25, -10);
+        scene.add(lightningLight);
+
+        floodlight = new THREE.SpotLight(0xdaf6ff, 7.5, 48, Math.PI / 5.8, 0.65, 1.2);
+        floodlight.position.set(0, -0.25, -0.5);
+        floodlight.target.position.set(0, 0, -15);
+        scene.add(floodlight);
+        scene.add(floodlight.target);
+
+        const coneGeo = new THREE.ConeGeometry(4.2, 20, 24, 1, true);
+        coneGeo.translate(0, -10, 0);
+        coneGeo.rotateX(Math.PI / 2);
+        const coneMat = new THREE.MeshBasicMaterial({
+          color: 0xaeeaff, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        });
+        lightCone = new THREE.Mesh(coneGeo, coneMat);
+        lightCone.position.copy(floodlight.position);
+        scene.add(lightCone);
+
+        // Grounded Heavy Bathysphere Cabin
+        const cockpitGroup = new THREE.Group();
+        const metalMat = new THREE.MeshStandardMaterial({
+          map: metalTex, bumpMap: metalTex, bumpScale: 0.08, metalness: 0.72, roughness: 0.55
+        });
+
+        const cabinWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.65, 2.65, 4.2, 24, 1, true),
+          new THREE.MeshStandardMaterial({ map: metalTex, side: THREE.BackSide, roughness: 0.7, metalness: 0.5 })
+        );
+        cabinWall.rotation.x = Math.PI / 2;
+        cabinWall.position.z = -0.8;
+        cockpitGroup.add(cabinWall);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.24, 14, 48), metalMat);
+        rim.position.set(0, 0, -2.0);
+        cockpitGroup.add(rim);
+
+        // Physical 3D Windshield Wiper Arm!
+        wiperArm = new THREE.Group();
+        wiperArm.position.set(0, -2.1, -2.32);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.4, 0.04), metalMat);
+        blade.position.y = 1.2;
+        wiperArm.add(blade);
+        wiperArm.rotation.z = 1.2;
+        cockpitGroup.add(wiperArm);
+
+        // Dashboard Desk + Silent Lever
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.4, 1.0), metalMat);
+        desk.position.set(0, -1.65, -1.7);
+        cockpitGroup.add(desk);
+
+        silentLever = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.45, 8), metalMat);
+        silentLever.position.set(-1.1, -1.35, -1.55);
+        const leverKnob = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }));
+        leverKnob.position.y = 0.22;
+        silentLever.add(leverKnob);
+        cockpitGroup.add(silentLever);
+        dashLedMat = new THREE.MeshBasicMaterial({ color: 0x38f288 });
+        const dashLed = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), dashLedMat);
+        dashLed.position.set(0.85, -1.35, -1.55);
+        cockpitGroup.add(dashLed);
+
+        [-1.3, 1.3].forEach((xPos) => {
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.5, 10), metalMat);
+          pipe.rotation.x = Math.PI / 2;
+          pipe.position.set(xPos, 1.55, -1.0);
+          cockpitGroup.add(pipe);
+        });
+
+        const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 18, 8), metalMat);
+        cable.position.set(0, 10.5, -5.5);
+        cockpitGroup.add(cable);
+
+        const gaugeCase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 24), metalMat);
+        gaugeCase.rotation.x = Math.PI / 2;
+        gaugeCase.position.set(1.95, 0.35, -1.78);
+        cockpitGroup.add(gaugeCase);
+
+        const gaugeFace = new THREE.Mesh(new THREE.CircleGeometry(0.27, 24), new THREE.MeshBasicMaterial({ color: 0xcbd5e1 }));
+        gaugeFace.position.set(1.95, 0.35, -1.7);
+        cockpitGroup.add(gaugeFace);
+
+        gaugeNeedle = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.2, 0.02), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        gaugeNeedle.position.set(1.95, 0.35, -1.68);
+        cockpitGroup.add(gaugeNeedle);
+
+        scene.add(cockpitGroup);
+
+        // Abyssal Trench Canyon Rock Pillars
+        const rockMat = new THREE.MeshStandardMaterial({
+          map: skinTex, bumpMap: skinTex, bumpScale: 0.25, color: 0x0b161c, roughness: 0.95
+        });
+        for (let i = 0; i < 20; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const rGeo = roughenGeometry(new THREE.CylinderGeometry(1.8 + Math.random() * 2.5, 2.5 + Math.random() * 2.8, 14, 9, 5), 0.7);
+          const rock = new THREE.Mesh(rGeo, rockMat);
+          rock.position.set(side * (6.2 + Math.random() * 7.5), (Math.random() - 0.5) * 34, -8 - Math.random() * 24);
+          rock.rotation.set((Math.random() - 0.5) * 0.3, Math.random() * Math.PI, (Math.random() - 0.5) * 0.3);
+          scene.add(rock);
+          rockPillars.push(rock);
+        }
+
+        // 3D Seafloor at 1,200m (rises up as you approach extraction!)
+        seafloorGroup = new THREE.Group();
+        const floorMesh = new THREE.Mesh(roughenGeometry(new THREE.PlaneGeometry(50, 50, 24, 24), 0.8), rockMat);
+        floorMesh.rotation.x = -Math.PI / 2;
+        seafloorGroup.add(floorMesh);
+        for (let v = 0; v < 5; v++) {
+          const vent = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.6, 8), rockMat);
+          vent.position.set((v - 2) * 4.5, 1.1, -12 - (v % 2) * 4);
+          const glow = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          glow.position.y = 1.25;
+          vent.add(glow);
+          seafloorGroup.add(vent);
+        }
+        seafloorGroup.position.set(0, -35, -10);
+        scene.add(seafloorGroup);
+
+        sunRayGroup = new THREE.Group();
+        const rayMat = new THREE.MeshBasicMaterial({
+          color: 0x7dd3fc, transparent: true, opacity: 0.045, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+        });
+        for (let i = 0; i < 5; i++) {
+          const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 3.2, 36, 12, 1, true), rayMat);
+          ray.position.set((i - 2) * 6, 8, -18 - (i % 2) * 6);
+          ray.rotation.z = 0.25;
+          sunRayGroup.add(ray);
+        }
+        scene.add(sunRayGroup);
+
+        const pCount = 520;
+        particlePositions = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          particlePositions[i * 3] = (Math.random() - 0.5) * 30;
+          particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 24;
+          particlePositions[i * 3 + 2] = -2 - Math.random() * 28;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        particlePoints = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xcbeaf5, size: 0.1, transparent: true, opacity: 0.5 }));
+        scene.add(particlePoints);
+        const bioGeo = new THREE.BufferGeometry();
+        const bioPos = new Float32Array(180 * 3);
+        for (let i = 0; i < 180; i++) {
+          bioPos[i * 3] = (Math.random() - 0.5) * 26;
+          bioPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
+          bioPos[i * 3 + 2] = -3 - Math.random() * 22;
+        }
+        bioGeo.setAttribute('position', new THREE.BufferAttribute(bioPos, 3));
+        window._bioPoints = new THREE.Points(bioGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.14, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending }));
+        scene.add(window._bioPoints);
+
+        for (let i = 0; i < 24; i++) {
+          const f = buildFishModel(skinTex);
+          f.position.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 9, -5 - Math.random() * 14);
+          f.userData.vx = (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 1.4);
+          f.rotation.y = f.userData.vx > 0 ? 0 : Math.PI;
+          scene.add(f);
+          fishGroup.push(f);
+        }
+
+        sharkRig = buildArticulatedShark(skinTex);
+        sharkRig.root.visible = false;
+        scene.add(sharkRig.root);
+
+        jellyRig = buildArticulatedJellyfish(eyeTex, skinTex);
+        jellyRig.root.visible = false;
+        scene.add(jellyRig.root);
+
+        octopusRig = buildArticulatedOctopus(skinTex);
+        octopusRig.root.visible = false;
+        scene.add(octopusRig.root);
+
+        leviathanRig = buildArticulatedLeviathan(skinTex);
+        leviathanRig.root.visible = false;
+        scene.add(leviathanRig.root);
+
+        anglerRig = buildArticulatedAngler(skinTex);
+        anglerRig.root.visible = false;
+        scene.add(anglerRig.root);
+
+        squidRig = buildArticulatedVampireSquid(skinTex);
+        squidRig.root.visible = false;
+        scene.add(squidRig.root);
+
+        oarfishRig = buildOarfish(skinTex);
+        oarfishRig.root.visible = false;
+        scene.add(oarfishRig.root);
+
+        crabRig = buildGiantCrab(skinTex);
+        crabRig.root.visible = false;
+        scene.add(crabRig.root);
+
+        eelsRig = buildEelSwarm(skinTex);
+        eelsRig.root.visible = false;
+        scene.add(eelsRig.root);
+
+        krakenRig = buildKrakenTentacles(skinTex);
+        krakenRig.root.visible = false;
+        scene.add(krakenRig.root);
+
+        // 3D Glowing Flare
+        flareGroup = new THREE.Group();
+        const flareCore = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.35, 8), new THREE.MeshBasicMaterial({ color: 0xff4d4d }));
+        flareLight = new THREE.PointLight(0xff3333, 6.5, 22);
+        flareGroup.add(flareCore);
+        flareGroup.add(flareLight);
+        flareGroup.visible = false;
+        scene.add(flareGroup);
+
+        // 3D Salvage Supply Pod
+        supplyMesh = new THREE.Group();
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.6, roughness: 0.4 }));
+        const podLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38f288 }));
+        podLight.position.y = 0.65;
+        supplyMesh.add(pod);
+        supplyMesh.add(podLight);
+        supplyMesh.visible = false;
+        scene.add(supplyMesh);
+
+        // Rear 3D Camera
+        rearRenderer = new THREE.WebGLRenderer({ canvas: rearCanvas, antialias: false });
+        rearRenderer.setPixelRatio(1);
+        rearScene = new THREE.Scene();
+        rearScene.background = new THREE.Color(0x020806);
+        rearScene.fog = new THREE.FogExp2(0x020806, 0.085);
+        rearCam = new THREE.PerspectiveCamera(55, 4 / 3, 0.1, 40);
+        rearCam.position.set(0, 3.8, 5.2);
+        rearCam.lookAt(0, 0.4, 0);
+
+        rearScene.add(new THREE.AmbientLight(0x3b8a75, 1.1));
+        const rearCapMat = new THREE.MeshStandardMaterial({ map: metalTex, color: 0x2c4a44, roughness: 0.5 });
+        rearScene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.1, 16), rearCapMat));
+        const rearCable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 8, 8), rearCapMat);
+        rearCable.position.y = 4.5;
+        rearScene.add(rearCable);
+
+        rearJellyMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), new THREE.MeshBasicMaterial({ map: eyeTex }));
+        rearJellyMesh.rotation.y = -Math.PI / 2;
+        rearJellyMesh.position.set(-2.1, 1.4, -1.5);
+        rearJellyMesh.visible = false;
+        rearScene.add(rearJellyMesh);
+
+        // GPU Post-Processing Pipeline (WebGLRenderTarget + Custom GLSL Horror Shader)
+        renderTarget = new THREE.WebGLRenderTarget(512, 512, {
+          minFilter: THREE.LinearFilter,
+          magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat
+        });
+        postScene = new THREE.Scene();
+        postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+        postMat = new THREE.ShaderMaterial({
+          depthTest: false,
+          depthWrite: false,
+          uniforms: {
+            tDiffuse: { value: renderTarget.texture },
+            uTime: { value: 0 },
+            uAberration: { value: 0.0025 },
+            uPsychic: { value: 0.0 },
+            uFlash: { value: 0.0 }
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D tDiffuse;
+            uniform float uTime;
+            uniform float uAberration;
+            uniform float uPsychic;
+            uniform float uFlash;
+            varying vec2 vUv;
+
+            float hash(vec2 p) {
+              return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+
+            void main() {
+              vec2 uv = vUv;
+              // Subtle underwater lens barrel & psychic warp
+              vec2 centered = uv - 0.5;
+              float dist = length(centered);
+              if (uPsychic > 0.01) {
+                float wave = sin(dist * 24.0 - uTime * 8.0) * 0.012 * uPsychic;
+                uv += normalize(centered + 0.0001) * wave;
+              }
+
+              // Chromatic Aberration (RGB split at edges + spikes on fear/impact)
+              float ca = uAberration * (0.6 + dist * 1.8) + uPsychic * 0.012;
+              float r = texture2D(tDiffuse, uv + vec2(ca, 0.0)).r;
+              float g = texture2D(tDiffuse, uv).g;
+              float b = texture2D(tDiffuse, uv - vec2(ca, 0.0)).b;
+              vec3 col = vec3(r, g, b);
+
+              // Cold Abyssal Color Grading (deepen shadows, cool cyan highlights)
+              col = pow(col, vec3(1.06));
+              col *= vec3(0.92, 1.02, 1.06);
+
+              // Dynamic GPU Film Grain
+              float grain = (hash(uv * 500.0 + fract(uTime) * 37.0) - 0.5) * 0.065;
+              col += grain;
+
+              // Lightning overexposure & Psychic crimson tint
+              col += vec3(0.18, 0.25, 0.35) * uFlash;
+              col = mix(col, vec3(col.r * 1.4, col.g * 0.45, col.b * 0.45), uPsychic * 0.42);
+
+              // Heavy Cinematic Vignette
+              float vig = smoothstep(0.88, 0.28, dist);
+              col *= mix(0.28, 1.0, vig);
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `
+        });
+        postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+        window._skinTex = skinTex;
+      }
+
+      function resizeAll() {
+        const rect = viewportFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(220, Math.floor(rect.height));
+        if (renderer) {
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          if (renderTarget) {
+            renderTarget.setSize(Math.floor(w * dpr), Math.floor(h * dpr));
+          }
+        }
+        glassCanvas.width = Math.floor(w * dpr);
+        glassCanvas.height = Math.floor(h * dpr);
+
+        const rRect = rearCanvas.getBoundingClientRect();
+        if (rearRenderer) {
+          rearRenderer.setSize(Math.max(120, Math.floor(rRect.width)), Math.max(90, Math.floor(rRect.height)), false);
+          rearCam.aspect = rRect.width / Math.max(1, rRect.height);
+          rearCam.updateProjectionMatrix();
+        }
+
+        const sRect = sonarCanvas.getBoundingClientRect();
+        sonarCanvas.width = Math.max(100, Math.floor(sRect.width * dpr));
+        sonarCanvas.height = Math.max(100, Math.floor(sRect.height * dpr));
+      }
+
+      window.addEventListener('resize', resizeAll);
+
+      function showRadio(sender, text, isAlert = false, duration = 6.5) {
+        radioSender.textContent = sender;
+        radioText.textContent = text;
+        radioBox.classList.toggle('alert', isAlert);
+        radioBox.classList.add('visible');
+        state.radioTimer = duration;
+        AudioEngine.playRadioBeep();
+      }
+
+      function resetGame() {
+        state.phase = 'playing';
+        state.depth = 100;
+        state.nextUpgradeDepth = 250;
+        state.power = 100;
+        state.lastOfferedIds = [];
+        state.mods = {
+          powerDrain: 1.0, lightPower: 1.0, repelSpeed: 1.0, dmgMult: 1.0,
+          o2Drain: 1.0, psychicResist: 1.0, fogRate: 1.0, wipeMult: 1.0,
+          sonarDrain: 1.0, sonarSpeed: 1.0, crankGain: 11, descentSpeed: 1.0,
+          bioSonar: false, thermalGen: 0, hullRegen: 0, sanityRegen: 0, stealth: 1.0,
+          empLight: false, kineticGen: 0, leakResist: 1.0, breatherBonus: 0, adrenaline: false, uvWipe: 0,
+          lightningCharge: 0, lightDrain: 1.0, silentCrank: false, emergencyBat: 0, leakDmgMult: 1.0,
+          oneTapPeel: false, patchHeal: 8, beamRadius: 0, nightVis: false, autoWipe: false,
+          o2Regen: 1.0, noAimPull: false, alwaysSanityRegen: 0, milestoneBonus: 0, flareDur: 1.0, cursedDrain: 0
+        };
+        state.oxygen = 100;
+        state.hull = 100;
+        state.sanity = 100;
+        state.fog = 0.05;
+        state.leaking = false;
+        state.lightOn = true;
+        state.sonarOn = true;
+        state.silentMode = false;
+        state.sonarAngle = 0;
+        state.shake = 0;
+        state.lightning = 0;
+        state.lightningTimer = 6;
+        state.scareLevel = 0;
+        state.cracks = [];
+        state.isopods = [];
+        isopodMeshes.forEach((m) => scene.remove(m));
+        isopodMeshes = [];
+
+        state.shark = null;
+        sharkRig.root.visible = false;
+        state.jellyfish = null;
+        jellyRig.root.visible = false;
+        rearJellyMesh.visible = false;
+        state.octopus = null;
+        octopusRig.root.visible = false;
+        state.leviathan = null;
+        leviathanRig.root.visible = false;
+        state.angler = null;
+        anglerRig.root.visible = false;
+        state.vampireSquid = null;
+        squidRig.root.visible = false;
+        state.oarfish = null;
+        oarfishRig.root.visible = false;
+        state.crab = null;
+        crabRig.root.visible = false;
+        state.eels = null;
+        eelsRig.root.visible = false;
+        state.kraken = null;
+        krakenRig.root.visible = false;
+        state.upgradeCount = 0;
+        state.lastDimIndex = 0;
+        state.installedUpgrades = [];
+        state.flares = 2;
+        state.activeFlare = null;
+        if (flareGroup) flareGroup.visible = false;
+        state.supplyPod = null;
+        if (supplyMesh) supplyMesh.visible = false;
+
+        state.jumpscareMonster = null;
+        state.jumpscareTimer = 0;
+        camera.rotation.z = 0;
+        state.globalEncounterTimer = 7.5;
+        state.octopusCooldown = 24;
+        state.isopodCooldown = 16;
+
+        syncControlButtons();
+        updateHud();
+        modalOverlay.classList.add('hidden');
+        psychicOverlay.style.opacity = '0';
+
+        showRadio('SURFACE // SHIP RADIO', 'แคปซูล-07 เริ่มการดำดิ่ง! ระวังแบตหมด กระจกร้าว และสัตว์ประหลาดที่ไม่ขึ้นบนโซนาร์', false, 6);
+      }
+
+      function syncControlButtons() {
+        btnLight.classList.toggle('on-cyan', state.lightOn && state.power > 0);
+        btnSonar.classList.toggle('on-green', state.sonarOn && state.power > 0);
+        btnSilent.classList.toggle('on-warn', state.silentMode);
+        btnPatch.classList.toggle('on-danger', state.leaking || state.cracks.length > 0);
+        sonarStatus.textContent = (state.sonarOn && state.power > 0) ? 'ACTIVE' : 'OFFLINE';
+        sonarStatus.style.color = (state.sonarOn && state.power > 0) ? '#38f288' : '#ef4444';
+        rearCamStatus.textContent = state.power > 0 ? 'REC' : 'NO PWR';
+        rearCamStatus.style.color = state.power > 0 ? '#38f288' : '#ef4444';
+      }
+
+      function getBiomeInfo(d) {
+        const idx = Math.min(9, Math.floor(Math.max(0, d - 100) / 350));
+        return DIMENSIONS[idx];
+      }
+
+      function openUpgradeDraft() {
+        state.phase = 'upgrade';
+        AudioEngine.setPsychicLevel(0);
+        upgradeBadge.textContent = `DEPTH MILESTONE // ${Math.floor(state.depth)}M`;
+        // True Fisher-Yates shuffle, excluding last offered cards so choices are always fresh
+        const pool = UPGRADE_POOL.filter((u) => !state.lastOfferedIds.includes(u.id));
+        const arr = pool.length >= 3 ? [...pool] : [...UPGRADE_POOL];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        const picks = arr.slice(0, 3);
+        state.lastOfferedIds = picks.map((u) => u.id);
+        upgradeGrid.innerHTML = '';
+        picks.forEach((u) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'upgrade-card';
+          btn.style.borderLeft = `4px solid ${u.color}`;
+          btn.innerHTML = `<div class="upgrade-card-title"><span style="font-size:10px;color:${u.color};margin-right:6px;">[${u.rarity}]</span>${u.title}</div><div class="upgrade-card-desc">${u.desc}</div>`;
+          btn.addEventListener('click', () => {
+            u.apply(state);
+            state.installedUpgrades.push(u);
+            state.upgradeCount += 1;
+            state.nextUpgradeDepth += 250;
+            upgradeOverlay.classList.add('hidden');
+            state.phase = 'playing';
+            syncControlButtons();
+            updateHud();
+            showRadio('CAPSULE AI', `ติดตั้ง ${u.title} เรียบร้อย! ดำดิ่งต่อ...`, false, 3.5);
+          });
+          upgradeGrid.appendChild(btn);
+        });
+        upgradeOverlay.classList.remove('hidden');
+      }
+
+      function updateHud() {
+        hudDepth.textContent = `${Math.floor(state.depth)}m (MAX ${Math.floor(bestDepth)}m)`;
+        const b = getBiomeInfo(state.depth);
+        hudZone.textContent = b.name;
+        hudZone.style.color = b.color;
+        hudUpg.textContent = String(state.upgradeCount);
+        flareCount.textContent = String(state.flares);
+        const p = Math.max(0, Math.ceil(state.power));
+        hudPower.textContent = `${p}%`;
+        hudPower.className = 'metric-val' + (p <= 20 ? ' danger' : p <= 40 ? ' warn' : '');
+
+        const o = Math.max(0, Math.ceil(state.oxygen));
+        hudO2.textContent = `${o}%`;
+        hudO2.className = 'metric-val' + (o <= 25 ? ' danger' : o <= 50 ? ' warn' : '');
+
+        const h = Math.max(0, Math.ceil(state.hull));
+        hudHull.textContent = `${h}%`;
+        hudHull.className = 'metric-val' + (h <= 30 ? ' danger' : h <= 60 ? ' warn' : '');
+
+        const s = Math.max(0, Math.ceil(state.sanity));
+        hudSanity.textContent = `${s}%`;
+        hudSanity.className = 'metric-val' + (s <= 35 ? ' danger' : s <= 65 ? ' warn' : '');
+      }
+
+      function triggerGameOver(monsterType, reasonText) {
+        // Real 3D Cinematic Horror Death Sequences (2.2s)
+        if (state.phase === 'gameover' && state.jumpscareTimer > 0) {
+          const p = Math.min(1, 1 - state.jumpscareTimer / 2.2);
+          if (state.jumpscareMonster === 'shark') {
+            sharkRig.root.visible = true;
+            sharkRig.root.position.set(Math.sin(elapsed * 24) * 0.12, -0.15, -4.2 + Math.min(1, p * 1.45) * 2.75);
+            sharkRig.root.lookAt(0, 0, 0);
+            sharkRig.root.rotateY(-Math.PI / 2);
+            sharkRig.lowerJaw.rotation.z = -0.75 + Math.sin(elapsed * 26) * 0.22;
+            camera.rotation.z = Math.sin(elapsed * 28) * 0.26 * (1 - p * 0.3);
+            camera.rotation.x = Math.cos(elapsed * 22) * 0.14;
+            floodlight.intensity = Math.random() < 0.25 ? 0.5 : 11;
+            cabinLight.intensity = 2.5;
+          } else if (state.jumpscareMonster === 'jellyfish') {
+            jellyRig.root.visible = true;
+            jellyRig.root.position.set(0, -0.35, -4.0 + p * 2.45);
+            jellyRig.root.lookAt(0, 0, 0);
+            jellyRig.eyeMesh.scale.setScalar(1.22 + Math.sin(elapsed * 22) * 0.08);
+            jellyRig.tentacles.forEach((t) => {
+              t.joints.forEach((jnt, idx) => {
+                jnt.rotation.z = Math.sin(elapsed * 8 + t.phase - idx * 0.5) * 0.25;
+              });
+            });
+            floodlight.intensity = 0;
+            cabinLight.intensity = 0.2;
+            psychicOverlay.style.opacity = String(Math.min(1, 0.55 + p * 0.45));
+          } else if (state.jumpscareMonster === 'leviathan') {
+            leviathanRig.root.visible = true;
+            leviathanRig.root.position.set(0, -0.65, -10.5 + p * 11.2);
+            leviathanRig.root.lookAt(0, 0, 0);
+            leviathanRig.root.rotateY(-Math.PI / 2);
+            leviathanRig.lowerJaw.rotation.z = p < 0.65 ? -0.95 : -0.95 + ((p - 0.65) / 0.35) * 0.92;
+            floodlight.intensity = p < 0.72 ? (Math.random() < 0.3 ? 1 : 12) : 0;
+            camera.rotation.z = Math.sin(elapsed * 16) * 0.12;
+          } else if (state.jumpscareMonster === 'hull') {
+            cabinLight.intensity = Math.random() < 0.45 ? 3.2 : 0.05;
+            floodlight.intensity = Math.random() < 0.3 ? 0 : 4;
+            camera.rotation.z = Math.sin(elapsed * 18) * 0.22 + p * 0.35;
+          } else if (state.jumpscareMonster === 'angler') {
+            anglerRig.root.visible = true;
+            anglerRig.root.position.set(0, -0.1, -4.5 + Math.min(1, p * 1.35) * 3.1);
+            anglerRig.root.lookAt(0, 0, 0);
+            anglerRig.root.rotateY(-Math.PI / 2);
+            anglerRig.lowerJaw.rotation.z = p < 0.7 ? -0.85 : -0.15;
+            floodlight.intensity = 0;
+            cabinLight.intensity = 0.15;
+            camera.rotation.z = Math.sin(elapsed * 22) * 0.18;
+          } else if (state.jumpscareMonster === 'crab') {
+            crabRig.root.visible = true;
+            crabRig.root.position.set(0, -0.45 + p * 0.35, -3.1 + p * 1.55);
+            crabRig.claws.forEach((c, idx) => { c.rotation.z = Math.sin(elapsed * 18 + idx) * 0.45; });
+            cabinLight.intensity = Math.random() < 0.4 ? 2.8 : 0.1;
+            camera.rotation.z = Math.sin(elapsed * 25) * 0.22;
+          } else if (state.jumpscareMonster === 'kraken') {
+            krakenRig.root.visible = true;
+            krakenRig.arms.forEach((a) => {
+              a.base.position.z = -5.5 + p * 3.2;
+              a.joints.forEach((jnt, idx) => { jnt.rotation.x = 0.25 + p * 0.3; });
+            });
+            camera.rotation.z = Math.sin(elapsed * 18) * 0.25;
+            cabinLight.intensity = 2.0;
+          } else if (state.jumpscareMonster === 'vampireSquid') {
+            squidRig.root.visible = true;
+            squidRig.root.position.set(0, 0, -4.2 + p * 2.55);
+            squidRig.arms.forEach((a) => { a.armPivot.rotation.x = 0.35 + Math.sin(elapsed * 10 + a.phase) * 0.2; });
+            floodlight.intensity = 0;
+            cabinLight.intensity = 0.1;
+          } else if (state.jumpscareMonster === 'oxygen') {
+            floodlight.intensity = Math.max(0, 3 * (1 - p));
+            camera.rotation.x -= dt * 0.38;
+            camera.rotation.z += dt * 0.26;
+          }
+          return;
+        }
+
+        if (state.phase !== 'playing') return;
+        state.phase = 'gameover';
+        state.jumpscareMonster = monsterType;
+        state.jumpscareTimer = 1.65;
+        state.shake = monsterType === 'oxygen' ? 3 : 24;
+        AudioEngine.setPsychicLevel(0);
+        if (monsterType === 'hull') {
+          AudioEngine.playGlassCrack();
+          AudioEngine.playHullCreak();
+        } else if (monsterType === 'oxygen') {
+          AudioEngine.playHeartbeat(0.9);
+        } else {
+          AudioEngine.playJumpscare();
+        }
+
+        setTimeout(() => {
+          modalBadge.textContent = 'SIGNAL LOST // CAPSULE-07';
+          modalBadge.className = 'modal-badge danger';
+          modalTitle.textContent = 'คุณไม่รอดกลับขึ้นมา...';
+          if (state.depth > bestDepth) {
+            bestDepth = Math.floor(state.depth);
+            try { localStorage.setItem('abyssal_best_depth', String(bestDepth)); } catch (e) {}
+          }
+          modalDesc.innerHTML = `${reasonText}<br><br>ความลึกที่ไปถึง: <b>${Math.floor(state.depth)} เมตร</b> (สถิติสูงสุด: <b>${bestDepth} เมตร</b>)`;
+          guideList.style.display = 'none';
+          btnStart.textContent = 'ลองใหม่อีกครั้ง';
+          modalOverlay.classList.remove('hidden');
+        }, 1550);
+      }
+
+      function triggerVictory() {
+        state.phase = 'victory';
+        AudioEngine.setPsychicLevel(0);
+        psychicOverlay.style.opacity = '0';
+        modalBadge.textContent = 'EXTRACTION COMPLETE // 1,200M';
+        modalBadge.className = 'modal-badge success';
+        modalTitle.textContent = 'คุณรอดชีวิตสู่ก้นสมุทร!';
+        modalDesc.innerHTML = `คุณลงถึงก้นสมุทรได้สำเร็จ!<br>พลังงาน: <b>${Math.ceil(state.power)}%</b> | O2: <b>${Math.ceil(state.oxygen)}%</b> | ตัวถัง: <b>${Math.ceil(state.hull)}%</b>`;
+        guideList.style.display = 'none';
+        btnStart.textContent = 'เล่นอีกครั้ง';
+        modalOverlay.classList.remove('hidden');
+      }
+
+      function addGlassCrack(nx, ny) {
+        const count = 8 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const len = 0.06 + Math.random() * 0.13;
+          state.cracks.push({ x1: nx, y1: ny, x2: nx + Math.cos(ang) * len, y2: ny + Math.sin(ang) * len });
+        }
+        if (Math.random() < state.mods.leakResist) state.leaking = true;
+        syncControlButtons();
+        AudioEngine.playGlassCrack();
+      }
+
+      function wipeFog(amount = 0.18) {
+        state.fog = Math.max(0, state.fog - amount * state.mods.wipeMult);
+        state.wiperAngle = -1.2;
+      }
+
+      function crankPower() {
+        if (state.phase !== 'playing') return;
+        state.power = Math.min(100, state.power + state.mods.crankGain);
+        state.shake = Math.max(state.shake, 3);
+        AudioEngine.playCrank();
+        if (!state.mods.silentCrank && state.leviathan && state.leviathan.progress > 0.25 && state.leviathan.progress < 0.85) {
+          state.leviathan.anger += 0.85 * state.mods.stealth;
+        }
+        syncControlButtons();
+        updateHud();
+      }
+
+      function patchHull() {
+        if (state.phase !== 'playing' || (!state.leaking && state.cracks.length === 0)) return;
+        state.leaking = false;
+        state.cracks = [];
+        state.hull = Math.min(100, state.hull + state.mods.patchHeal);
+        state.weldFlash = 1.0;
+        AudioEngine.playWeld();
+        syncControlButtons();
+        updateHud();
+      }
+
+      function launchFlare() {
+        if (state.phase !== 'playing' || state.flares <= 0 || state.activeFlare) return;
+        state.flares -= 1;
+        state.activeFlare = { x: (state.aimX - 0.5) * 4, y: (0.5 - state.aimY) * 2.5, z: -3.0, timer: 6.5 * state.mods.flareDur };
+        flareGroup.visible = true;
+        AudioEngine.playRadioBeep();
+        // Instantly repels active predators!
+        if (state.shark) { state.shark.state = 'fleeing'; state.shark.timer = 1.5; }
+        if (state.angler) { state.angler = null; anglerRig.root.visible = false; }
+        if (state.vampireSquid) { state.vampireSquid = null; squidRig.root.visible = false; }
+        if (state.eels) { state.eels = null; eelsRig.root.visible = false; }
+        updateHud();
+      }
+
+      btnFlare.addEventListener('click', launchFlare);
+      btnViewUpg.addEventListener('click', () => {
+        if (state.phase === 'title') return;
+        invList.innerHTML = state.installedUpgrades.length === 0
+          ? '<div style="color:#94a3b8;text-align:center;">ยังไม่มีความสามารถที่ติดตั้ง (ถึง 250m เพื่อสุ่มอัปเกรด!)</div>'
+          : state.installedUpgrades.map((u) => `<div class="guide-item"><b style="color:${u.color}">[${u.rarity}] ${u.title}</b><br><span style="font-size:11px;color:#94a3b8">${u.desc}</span></div>`).join('');
+        invOverlay.classList.remove('hidden');
+      });
+      btnCloseInv.addEventListener('click', () => { invOverlay.classList.add('hidden'); });
+
+      function updateAimFromPointer(clientX, clientY) {
+        const rect = viewportFrame.getBoundingClientRect();
+        state.aimX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.aimY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      }
+
+      viewportFrame.addEventListener('pointerdown', (e) => {
+        if (state.phase !== 'playing') return;
+        updateAimFromPointer(e.clientX, e.clientY);
+        state.isWiping = true;
+        wipeFog(0.12);
+
+        for (let i = state.isopods.length - 1; i >= 0; i--) {
+          const iso = state.isopods[i];
+          if (Math.hypot(iso.nx - state.aimX, iso.ny - state.aimY) < 0.17) {
+            state.isopods.splice(i, 1);
+            scene.remove(isopodMeshes[i]);
+            isopodMeshes.splice(i, 1);
+          }
+        }
+        if (state.crab) {
+          state.crab.hits += 1;
+          state.shake = Math.max(state.shake, 3);
+          if (state.crab.hits >= (state.mods.oneTapPeel ? 1 : 2)) {
+            state.crab = null;
+            crabRig.root.visible = false;
+          }
+        }
+        if (state.octopus) {
+          state.octopus.peels += 1;
+          state.shake = Math.max(state.shake, 4);
+          if (state.octopus.peels >= (state.mods.oneTapPeel ? 1 : 3)) {
+            state.octopus = null;
+            octopusRig.root.visible = false;
+          }
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (state.phase !== 'playing') return;
+        updateAimFromPointer(e.clientX, e.clientY);
+        if (state.isWiping) wipeFog(0.04);
+      }, { passive: true });
+
+      viewportFrame.addEventListener('touchmove', (e) => {
+        if (state.phase === 'playing') e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('pointerup', () => { state.isWiping = false; });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.phase !== 'playing') return;
+        const k = e.key.toLowerCase();
+        if (k === 'f') {
+          state.lightOn = !state.lightOn;
+          if (state.lightOn && state.mods.empLight) {
+            state.isopods = []; isopodMeshes.forEach((m) => scene.remove(m)); isopodMeshes = [];
+            if (state.octopus) { state.octopus = null; octopusRig.root.visible = false; }
+            if (state.crab) { state.crab = null; crabRig.root.visible = false; }
+          }
+          syncControlButtons();
+        }
+        else if (k === 's') { state.sonarOn = !state.sonarOn; syncControlButtons(); }
+        else if (k === 'w') { wipeFog(0.22); }
+        else if (k === 'r') { crankPower(); }
+        else if (k === 'e') { patchHull(); }
+        else if (k === 'q') { launchFlare(); }
+        else if (e.code === 'Space') { e.preventDefault(); state.silentMode = !state.silentMode; syncControlButtons(); }
+      });
+
+      btnLight.addEventListener('click', () => {
+        if (state.phase === 'playing') {
+          state.lightOn = !state.lightOn;
+          if (state.lightOn && state.mods.empLight) {
+            state.isopods = []; isopodMeshes.forEach((m) => scene.remove(m)); isopodMeshes = [];
+            if (state.octopus) { state.octopus = null; octopusRig.root.visible = false; }
+            if (state.crab) { state.crab = null; crabRig.root.visible = false; }
+          }
+          syncControlButtons();
+        }
+      });
+      btnSonar.addEventListener('click', () => { if (state.phase === 'playing') { state.sonarOn = !state.sonarOn; syncControlButtons(); } });
+      btnWipe.addEventListener('click', () => { if (state.phase === 'playing') wipeFog(0.25); });
+      btnSilent.addEventListener('click', () => { if (state.phase === 'playing') { state.silentMode = !state.silentMode; syncControlButtons(); } });
+      btnCrank.addEventListener('click', crankPower);
+      btnPatch.addEventListener('click', patchHull);
+
+      btnMute.addEventListener('click', () => {
+        AudioEngine.init();
+        AudioEngine.setMuted(!AudioEngine.muted);
+        btnMute.textContent = AudioEngine.muted ? '🔇 MUTED' : '🔊 SOUND ON';
+        btnMute.classList.toggle('active', AudioEngine.muted);
+      });
+
+      btnStart.addEventListener('click', () => {
+        AudioEngine.init();
+        resetGame();
+      });
+
+      // ---------- Simulation & 3D Update ----------
+      function update(dt, elapsed) {
+        if (state.jumpscareTimer > 0) state.jumpscareTimer = Math.max(0, state.jumpscareTimer - dt);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+
+        if (state.power <= 25 || state.scareLevel > 0.4 || state.leaking) {
+          cabinLight.intensity = Math.random() < 0.22 ? 0.08 : 0.85;
+        } else {
+          cabinLight.intensity = 0.35 + Math.sin(elapsed * 2) * 0.1;
+        }
+
+        // Physical wiper arm swing
+        state.wiperAngle += (1.2 - state.wiperAngle) * Math.min(1, dt * 7);
+        wiperArm.rotation.z = state.wiperAngle;
+        if (state.weldFlash > 0) state.weldFlash = Math.max(0, state.weldFlash - dt * 4);
+
+        // Physical silent lever
+        const targetLever = state.silentMode ? -0.45 : 0.35;
+        silentLever.rotation.x += (targetLever - silentLever.rotation.x) * Math.min(1, dt * 10);
+
+        // Grounded Bathysphere Buoyancy Sway + Cable Shudder + Aim Look
+        const swayX = Math.sin(elapsed * 0.85) * 0.035;
+        const swayY = Math.cos(elapsed * 1.15) * 0.025;
+        const cableShudder = state.silentMode ? 0 : Math.sin(elapsed * 32) * 0.004;
+        const targetYaw = (0.5 - state.aimX) * 0.28 + swayX;
+        const targetPitch = (0.5 - state.aimY) * 0.2 + swayY;
+        camera.rotation.y += (targetYaw - camera.rotation.y) * Math.min(1, dt * 8);
+        camera.rotation.x += (targetPitch - camera.rotation.x) * Math.min(1, dt * 8);
+        if (state.shake > 0) {
+          camera.position.x = (Math.random() - 0.5) * state.shake * 0.015;
+          camera.position.y = (Math.random() - 0.5) * state.shake * 0.015;
+        } else {
+          camera.position.set(swayX * 0.5, swayY * 0.5 + cableShudder, 0);
+        }
+
+        const lightActive = state.lightOn && state.power > 0;
+        floodlight.intensity = lightActive ? 7.5 * state.mods.lightPower : 0;
+        lightCone.visible = lightActive;
+        const aim3DX = (state.aimX - 0.5) * 14;
+        const aim3DY = (0.5 - state.aimY) * 9;
+        floodlight.target.position.set(aim3DX, aim3DY, -15);
+        lightCone.lookAt(aim3DX, aim3DY, -15);
+
+        const biome = getBiomeInfo(state.depth);
+        if (state.phase === 'playing' && biome.id !== state.lastDimIndex) {
+          state.lastDimIndex = biome.id;
+          showRadio(`DIMENSION ${biome.id + 1}/10`, `เข้าสู่มิติ ${biome.name} — ผู้ปกครอง: ${biome.bossName}!`, true, 5.5);
+        }
+        scene.background.setRGB(biome.r / 255, biome.g / 255, biome.b / 255);
+        scene.fog.color.setRGB(biome.r / 255, biome.g / 255, biome.b / 255);
+        scene.fog.density = biome.fog;
+        if (window._bioPoints) {
+          window._bioPoints.material.color.set(biome.color);
+          window._bioPoints.rotation.y += dt * 0.04;
+        }
+        sunRayGroup.visible = state.depth < 450;
+        sunRayGroup.children.forEach((c) => { c.material.opacity = Math.max(0, 1 - state.depth / 450) * 0.045; });
+        seafloorGroup.visible = false;
+
+        gaugeNeedle.rotation.z = 1.6 - ((state.depth % 1000) / 1000) * 3.4;
+        const descentMult = state.silentMode ? 0.12 : 1.0;
+
+        for (const rock of rockPillars) {
+          rock.position.y += dt * 3.4 * descentMult;
+          if (rock.position.y > 22) rock.position.y = -22;
+        }
+
+        for (let i = 0; i < particlePositions.length / 3; i++) {
+          particlePositions[i * 3 + 1] += dt * 2.2 * descentMult;
+          if (particlePositions[i * 3 + 1] > 12) particlePositions[i * 3 + 1] = -12;
+        }
+        particlePoints.geometry.attributes.position.needsUpdate = true;
+
+        const panicking = Boolean(state.shark || state.leviathan);
+        for (const f of fishGroup) {
+          const speedMult = panicking ? 4.2 : 1.0;
+          f.position.x += f.userData.vx * speedMult * dt;
+          if (f.position.x > 14) f.position.x = -14;
+          if (f.position.x < -14) f.position.x = 14;
+          f.userData.tail.rotation.y = Math.sin(elapsed * (panicking ? 18 : 7) + f.position.z) * 0.45;
+        }
+
+        if (state.phase !== 'playing') return;
+
+        if (state.radioTimer > 0) {
+          state.radioTimer -= dt;
+          if (state.radioTimer <= 0) radioBox.classList.remove('visible');
+        }
+
+        if (!state.silentMode) {
+          state.depth += dt * 8.0 * state.mods.descentSpeed;
+          if (state.depth > bestDepth) bestDepth = Math.floor(state.depth);
+          if (state.depth >= state.nextUpgradeDepth) {
+            if (state.mods.milestoneBonus > 0) {
+              state.power = Math.min(100, state.power + state.mods.milestoneBonus);
+              state.hull = Math.min(100, state.hull + state.mods.milestoneBonus);
+            }
+            updateHud();
+            openUpgradeDraft();
+            return;
+          }
+        }
+
+        // Power & Oxygen Management with Roguelike Mods
+        let drain = (state.silentMode ? 0.04 : 0.24) * state.mods.powerDrain;
+        if (state.lightOn && state.power > 0) drain += 1.0 * state.mods.powerDrain * state.mods.lightDrain;
+        if (state.sonarOn && state.power > 0) drain += 0.5 * state.mods.powerDrain * state.mods.sonarDrain;
+        state.power = Math.max(0, state.power - drain * dt);
+
+        if (state.power <= 0 && state.mods.emergencyBat > 0) {
+          state.mods.emergencyBat -= 1;
+          state.power = 65;
+          showRadio('BACKUP CELL', 'แบตเตอรี่หลักหมด! ระบบเปิดใช้แบตสำรองฉุกเฉิน 65% อัตโนมัติ!', false, 4);
+        }
+        if (state.power <= 0) {
+          state.lightOn = false;
+          state.sonarOn = false;
+          syncControlButtons();
+        }
+
+        if (state.silentMode || state.leaking) {
+          const o2Drain = ((state.silentMode ? 2.8 : 0) + (state.leaking ? 2.4 : 0)) * state.mods.o2Drain;
+          state.oxygen = Math.max(0, state.oxygen - o2Drain * dt);
+          if (state.oxygen <= 0) {
+            triggerGameOver('oxygen', 'ออกซิเจนในแคปซูลหมดลง... สติของคุณค่อยๆ ดับวูบในความมืด');
+            return;
+          }
+        } else {
+          state.oxygen = Math.min(100, state.oxygen + 3.5 * state.mods.o2Regen * dt);
+        }
+
+        if (state.leaking) {
+          state.hull = Math.max(0, state.hull - 1.8 * state.mods.leakDmgMult * dt);
+          if (state.hull <= 0) {
+            triggerGameOver('hull', 'น้ำทะเลแรงดันสูงทะลักเข้ารอยร้าวจนแคปซูลยุบตัว!');
+            return;
+          }
+        }
+
+        if (state.sonarOn && state.power > 0) {
+          const prevAngle = state.sonarAngle;
+          state.sonarAngle = (state.sonarAngle + dt * 2.2 * state.mods.sonarSpeed) % (Math.PI * 2);
+          if (state.sonarAngle < prevAngle) AudioEngine.playSonarPing();
+        }
+
+        state.lightningTimer -= dt;
+        if (state.lightningTimer <= 0) {
+          state.lightning = 1.0;
+          if (state.mods.lightningCharge > 0) state.power = Math.min(100, state.power + state.mods.lightningCharge);
+          state.lightningTimer = 9 + Math.random() * 11;
+          AudioEngine.playThunder();
+        }
+        if (state.lightning > 0) state.lightning = Math.max(0, state.lightning - dt * 2.6);
+        lightningLight.intensity = state.lightning * 3.8;
+
+        state.creakAccum -= dt;
+        if (state.creakAccum <= 0) {
+          AudioEngine.playHullCreak();
+          state.creakAccum = 6 + Math.random() * 8;
+        }
+
+        state.waterphoneAccum -= dt;
+        if (state.waterphoneAccum <= 0) {
+          AudioEngine.playWaterphone();
+          state.waterphoneAccum = 13 + Math.random() * 12;
+        }
+
+        let scare = 0;
+        if (state.shark) scare += 0.45;
+        if (state.leviathan) scare += 0.7;
+        if (state.jellyfish) scare += 0.6;
+        if (state.octopus) scare += 0.35;
+        if (state.power <= 0) scare += 0.35;
+        state.scareLevel = Math.min(1, scare);
+
+        if (state.scareLevel > 0.25) {
+          state.heartbeatAccum -= dt;
+          const interval = Math.max(0.42, 1.05 - state.scareLevel * 0.55);
+          if (state.heartbeatAccum <= 0) {
+            AudioEngine.playHeartbeat(state.scareLevel);
+            state.heartbeatAccum = interval;
+          }
+        }
+
+        // Passive Roguelike Regen Perks
+        if (state.mods.thermalGen > 0) {
+          state.power = Math.min(100, state.power + state.mods.thermalGen * (1 + state.depth / 1200) * dt);
+        }
+        if (state.mods.hullRegen > 0) {
+          state.hull = Math.min(100, state.hull + state.mods.hullRegen * dt);
+          if (state.leaking && Math.random() < 0.15 * dt) { state.leaking = false; syncControlButtons(); }
+        }
+        // Dashboard LED color
+        if (dashLedMat) {
+          dashLedMat.color.setHex((state.leaking || state.power <= 20) ? 0xef4444 : state.silentMode ? 0xf59e0b : 0x38f288);
+        }
+        // Kinetic Winch & UV Light Wipe & Adrenaline
+        if (!state.silentMode && state.mods.kineticGen > 0) {
+          state.power = Math.min(100, state.power + state.mods.kineticGen * dt);
+        }
+        if (lightActive && state.mods.uvWipe > 0) {
+          state.fog = Math.max(0, state.fog - state.mods.uvWipe * dt);
+        }
+        const adrBoost = (state.mods.adrenaline && (state.hull < 40 || state.sanity < 40)) ? 1.5 : 1.0;
+
+        const majorActive = Boolean(state.shark || state.jellyfish || state.leviathan || state.angler || state.vampireSquid || state.oarfish || state.crab || state.eels || state.kraken);
+        if (state.mods.alwaysSanityRegen > 0) {
+          state.sanity = Math.min(100, state.sanity + state.mods.alwaysSanityRegen * dt);
+        }
+        if (state.mods.cursedDrain > 0) {
+          state.hull = Math.max(1, state.hull - state.mods.cursedDrain * dt);
+        }
+        if (state.mods.nightVis) {
+          ambientLight.intensity = state.power <= 0 ? 1.15 : 0.45;
+        }
+        if (state.mods.autoWipe) {
+          state.autoWipeTimer -= dt;
+          if (state.autoWipeTimer <= 0) { wipeFog(0.35); state.autoWipeTimer = 7.0; }
+        }
+        if (state.activeFlare) {
+          state.activeFlare.timer -= dt;
+          state.activeFlare.z -= dt * 0.8;
+          state.activeFlare.y -= dt * 0.15;
+          flareGroup.position.set(state.activeFlare.x, state.activeFlare.y, state.activeFlare.z);
+          flareLight.intensity = 5.5 + Math.sin(elapsed * 22) * 1.5;
+          if (state.activeFlare.timer <= 0) { state.activeFlare = null; flareGroup.visible = false; }
+        }
+        if (state.mods.sanityRegen > 0 && !majorActive) {
+          state.sanity = Math.min(100, state.sanity + state.mods.sanityRegen * dt);
+        }
+
+        const fogRate = (0.011 + state.scareLevel * 0.032 + (state.power <= 0 ? 0.025 : 0)) * state.mods.fogRate;
+        state.fog = Math.min(0.95, state.fog + fogRate * dt);
+        fogHud.classList.toggle('visible', state.fog > 0.48);
+
+        // Global Encounter Director: only ONE major predator at a time, with calm breathers!
+        if (!majorActive) {
+          state.globalEncounterTimer -= dt;
+          if (state.globalEncounterTimer <= 0) {
+            // 20% chance for the current Dimension's Colossal Boss Ruler to appear, otherwise pick from 50 Species!
+            const dimBossChance = state.depth > 240 && Math.random() < 0.22;
+            if (dimBossChance) {
+              const b = getBiomeInfo(state.depth);
+              if (b.id === 4 || b.id === 8) {
+                state.kraken = { timer: 10.0, anger: 0, sonarAngle: Math.PI * 0.6, sonarDist: 0.35 };
+                krakenRig.root.scale.setScalar(b.bossScale * 0.9);
+                krakenRig.root.visible = true;
+              } else {
+                state.leviathan = { timer: 10.0, progress: 0, sonarAngle: Math.PI * 1.15, sonarDist: 0.85, anger: 0 };
+                leviathanRig.bodyMesh.material.color.setHex(b.bossColor);
+                leviathanRig.root.scale.setScalar(b.bossScale * 0.85);
+                leviathanRig.root.visible = true;
+              }
+              AudioEngine.playLeviathanGroan();
+              showRadio(`BOSS // ${b.name}`, `ผู้ปกครองมิติ "${b.bossName}" ปรากฏตัว! ปิดไฟฉาย [F] + กดโหมดเงียบ [Space] ทันที!`, true, 7.5);
+            } else {
+              const validSpecies = CREATURE_SPECIES.filter((sp) => sp.type !== 'octopus');
+              const sp = validSpecies[Math.floor(Math.random() * validSpecies.length)];
+              const pick = sp.type;
+
+              if (pick === 'shark') {
+                const dir = Math.random() < 0.5 ? 1 : -1;
+                state.shark = { x: -dir * 12, y: (Math.random() - 0.5) * 3.0, z: -10.5, dir, state: 'circling', timer: 4.8, sonarAngle: Math.random() * Math.PI * 2, sonarDist: 0.72 };
+                sharkRig.bodyMesh.material.color.setHex(sp.color);
+                const v = sp.part;
+                sharkRig.goblinBlade.visible = (v === 'goblin');
+                sharkRig.hammerGroup.visible = (v === 'hammer');
+                sharkRig.frillCollar.visible = (v === 'frilled');
+                sharkRig.chimaeraWings.visible = (v === 'chimaera');
+                applyUniqueSpeciesModel(sharkRig.root, sp);
+                sharkRig.root.visible = true;
+                sharkRig.root.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
+                showRadio('SONAR CONTACT', `ตรวจพบสายพันธุ์: ${sp.name}`, false, 3);
+              } else if (pick === 'jellyfish') {
+                state.jellyfish = { phase: 'rear', timer: 5.0, nx: 0.25 + Math.random() * 0.5, ny: 0.28 + Math.random() * 0.36, z: -13, litTime: 0 };
+                jellyRig.bell.material.color.setHex(sp.color);
+                applyUniqueSpeciesModel(jellyRig.root, sp);
+                rearJellyMesh.visible = true;
+              } else if (pick === 'angler') {
+                state.angler = { x: (Math.random() < 0.5 ? -1 : 1) * 5.5, y: (Math.random() - 0.5) * 2.5, z: -11, timer: 9.0, aggro: 0, sonarAngle: Math.random() * Math.PI * 2, sonarDist: 0.55 };
+                applyUniqueSpeciesModel(anglerRig.root, sp);
+                anglerRig.root.visible = true;
+                showRadio('LURE DETECTED', `${sp.name} กำลังล่อเหยื่อ! ปิดไฟฉาย [F] อย่าส่องใส่มัน!`, true, 4.5);
+              } else if (pick === 'vampireSquid') {
+                state.vampireSquid = { nx: 0.25 + Math.random() * 0.5, ny: 0.25 + Math.random() * 0.45, z: -10, litTime: 0, timer: 8.5 };
+                applyUniqueSpeciesModel(squidRig.root, sp);
+                squidRig.root.visible = true;
+                showRadio('BIO-SIGNATURE', `พบ ${sp.name} — รีบส่องไฟไล่ก่อนพลังงานหมด!`, false, 3.5);
+              } else if (pick === 'oarfish') {
+                const dir = Math.random() < 0.5 ? 1 : -1;
+                state.oarfish = { x: -dir * 16, y: (Math.random() - 0.5) * 3, z: -12, dir, timer: 9.0 };
+                oarfishRig.mesh.material.color.setHex(sp.color);
+                applyUniqueSpeciesModel(oarfishRig.root, sp);
+                oarfishRig.root.visible = true;
+                oarfishRig.root.rotation.set(0, dir > 0 ? 0 : Math.PI, 0);
+                showRadio('DEEP SIGHTING', `สิ่งมีชีวิตลึกลับ: ${sp.name}`, false, 3);
+              } else if (pick === 'crab') {
+                state.crab = { x: (Math.random() - 0.5) * 1.6, timer: 8.5, hits: 0, dmgCd: 2.2 };
+                applyUniqueSpeciesModel(crabRig.root, sp);
+                crabRig.root.visible = true;
+                crabRig.root.position.set(state.crab.x, -1.25, -3.1);
+                showRadio('HULL CLANK!', `${sp.name} เกาะขอบกระจก! แตะที่ตัวมันเพื่อสลัดออก!`, true, 4);
+              } else if (pick === 'eels') {
+                state.eels = { timer: 8.5, litTime: 0, sonarAngle: Math.random() * Math.PI * 2, sonarDist: 0.45 };
+                applyUniqueSpeciesModel(eelsRig.root, sp);
+                eelsRig.root.visible = true;
+                showRadio('EM INTERFERENCE', `ฝูง ${sp.name}! กดโหมดเงียบ [Space] หรือส่องไฟไล่!`, true, 4.5);
+              }
+            }
+            // Breather window scales gently with depth + Predictive Sonar bonus
+            state.globalEncounterTimer = Math.max(4.5, 9.5 - state.depth / 450) + state.mods.breatherBonus + Math.random() * 4.0;
+          }
+        }
+
+        state.isopodCooldown -= dt;
+        if (state.isopodCooldown <= 0 && state.isopods.length < 2) {
+          const nx = 0.2 + Math.random() * 0.6;
+          const ny = 0.22 + Math.random() * 0.56;
+          state.isopods.push({ nx, ny });
+          const m = buildIsopodModel(window._skinTex);
+          m.position.set((nx - 0.5) * 3.2, (0.5 - ny) * 2.2, -2.55);
+          m.rotation.z = (Math.random() - 0.5) * 0.8;
+          scene.add(m);
+          isopodMeshes.push(m);
+          state.isopodCooldown = 18 + Math.random() * 14;
+        }
+        isopodMeshes.forEach((m, idx) => { m.rotation.y = Math.sin(elapsed * 6 + idx) * 0.08; });
+
+        // 3D Octopus latching onto the glass (less frequent)
+        if (!state.octopus && !majorActive && state.depth > 200) {
+          state.octopusCooldown -= dt;
+          if (state.octopusCooldown <= 0) {
+            state.octopus = { peels: 0, timer: 9 };
+            const octSpecies = CREATURE_SPECIES.filter((x) => x.type === 'octopus');
+            const octSp = octSpecies[Math.floor(Math.random() * octSpecies.length)];
+            applyUniqueSpeciesModel(octopusRig.root, octSp);
+            octopusRig.root.visible = true;
+            octopusRig.root.position.set((Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 0.9, -2.9);
+            showRadio('WINDOW OBSTRUCTION', 'หมึกยักษ์เกาะกระจก! กดแตะที่ตัวมันรัวๆ เพื่อสลัดออก', false, 4);
+            state.octopusCooldown = 28 + Math.random() * 15;
+          }
+        } else if (state.octopus) {
+          state.octopus.timer -= dt;
+          octopusRig.arms.forEach((a) => {
+            a.joints.forEach((jnt, idx) => {
+              jnt.rotation.x = 0.22 + Math.sin(elapsed * 4 + a.phase - idx * 0.4) * 0.14;
+            });
+          });
+          if (state.octopus.timer <= 0) {
+            state.octopus = null;
+            octopusRig.root.visible = false;
+          }
+        }
+
+        if (state.shark) {
+          const sh = state.shark;
+          sh.timer -= dt;
+          const swimFreq = sh.state === 'charging' ? 11 : 6.2;
+          const sPos = sharkRig.bodyMesh.geometry.attributes.position;
+          const sBase = sharkRig.basePos;
+          for (let i = 0; i < sPos.count; i++) {
+            const bx = sBase[i * 3];
+            const bz = sBase[i * 3 + 2];
+            const t = Math.max(0, Math.min(1, (2.4 - bx) / 5.8));
+            sPos.setZ(i, bz + Math.sin(elapsed * swimFreq - t * 4.2) * (t * t * 0.85));
+          }
+          sPos.needsUpdate = true;
+          sharkRig.tailGroup.position.z = Math.sin(elapsed * swimFreq - 4.0) * 0.78;
+          sharkRig.tailGroup.rotation.y = Math.cos(elapsed * swimFreq - 4.0) * 0.35;
+          sharkRig.lowerJaw.rotation.z = sh.state === 'charging'
+            ? -0.45 + Math.sin(elapsed * 9) * 0.15
+            : -0.15 + Math.sin(elapsed * 2) * 0.06;
+
+          if (sh.state === 'circling') {
+            sh.x += sh.dir * 2.8 * dt;
+            sh.sonarDist = Math.max(0.28, sh.sonarDist - dt * 0.08);
+            if (sh.timer <= 0) {
+              sh.state = 'charging';
+              sh.timer = 3.4;
+              showRadio('SONAR ALERT', 'มีวัตถุเคลื่อนที่เร็วมากกำลังพุ่งตรงมาที่กระจก!', true, 3.5);
+            }
+          } else if (sh.state === 'charging') {
+            sh.x += (0 - sh.x) * dt * 1.9;
+            sh.y += (0 - sh.y) * dt * 1.9;
+            sh.z += (-3.6 - sh.z) * dt * 1.6;
+            sharkRig.root.lookAt(0, 0, 0);
+            sharkRig.root.rotateY(-Math.PI / 2);
+            sh.sonarDist = Math.max(0.1, sh.sonarDist - dt * 0.15);
+
+            const screenX = 0.5 + sh.x / 10;
+            const screenY = 0.5 - sh.y / 8;
+            const lightHits = lightActive && Math.hypot(state.aimX - screenX, state.aimY - screenY) < (0.25 + state.mods.beamRadius);
+            if (lightHits && sh.timer < 2.8) {
+              sh.state = 'fleeing';
+              sh.timer = 2.0;
+            } else if (sh.timer <= 0) {
+              state.hull -= 34 * state.mods.dmgMult;
+              state.shake = 16;
+              addGlassCrack(0.45 + (Math.random() - 0.5) * 0.25, 0.45 + (Math.random() - 0.5) * 0.25);
+              sh.state = 'fleeing';
+              sh.timer = 1.8;
+              if (state.hull <= 0) {
+                triggerGameOver('shark', 'กระจกแคปซูลแตกละเอียดจากการพุ่งชนของฉลามห้วงลึก!');
+                return;
+              }
+            }
+          } else if (sh.state === 'fleeing') {
+            sharkRig.root.rotation.set(0, sh.dir > 0 ? 0 : Math.PI, 0);
+            sh.x += sh.dir * 8 * dt;
+            sh.z -= 4 * dt;
+            sh.sonarDist += dt * 0.35;
+            if (sh.timer <= 0) {
+              state.shark = null;
+              sharkRig.root.visible = false;
+            }
+          }
+          sharkRig.root.position.set(sh.x, sh.y, sh.z);
+        }
+
+        if (state.jellyfish) {
+          const jf = state.jellyfish;
+          if (jf.phase === 'rear') {
+            jf.timer -= dt;
+            rearJellyMesh.position.y = 1.2 + Math.sin(elapsed * 2) * 0.25;
+            if (jf.timer <= 0) {
+              jf.phase = 'front';
+              rearJellyMesh.visible = false;
+              jellyRig.root.visible = true;
+              AudioEngine.playWaterphone();
+              showRadio('PSYCHIC ANOMALY', 'เสียงดังวิ้งในหัว... มีบางอย่างที่ไม่ขึ้นบนโซนาร์กำลังจ้องมองเข้ามา!', true, 4.5);
+            }
+          } else if (jf.phase === 'front') {
+            jf.z = Math.min(-4.2, jf.z + dt * 1.45);
+            const jx = (jf.nx - 0.5) * 7.5;
+            const jy = (0.5 - jf.ny) * 4.5;
+            jellyRig.root.position.set(jx, jy + Math.sin(elapsed * 2.2) * 0.22, jf.z);
+            jellyRig.root.lookAt(0, 0, 0);
+
+            const pulse = 1 + Math.sin(elapsed * 3.5) * 0.08;
+            jellyRig.bell.scale.set(pulse, 1 / pulse, pulse);
+            jellyRig.tentacles.forEach((t) => {
+              t.joints.forEach((jnt, idx) => {
+                jnt.rotation.z = Math.sin(elapsed * 3.2 + t.phase - idx * 0.5) * 0.16;
+                jnt.rotation.x = Math.cos(elapsed * 2.6 + t.phase - idx * 0.5) * 0.12;
+              });
+            });
+
+            if (!state.mods.noAimPull) {
+              state.aimX += (jf.nx - state.aimX) * dt * 0.45;
+              state.aimY += (jf.ny - state.aimY) * dt * 0.45;
+            }
+
+            const isLit = lightActive && Math.hypot(state.aimX - jf.nx, state.aimY - jf.ny) < (0.22 + state.mods.beamRadius);
+            if (isLit) {
+              jf.litTime += dt * state.mods.repelSpeed;
+              jellyRig.eyeMesh.scale.setScalar(0.84 + Math.sin(elapsed * 28) * 0.05);
+              if (jf.litTime >= 1.25) { jf.phase = 'fleeing'; jf.timer = 1.8; }
+            } else {
+              jf.litTime = Math.max(0, jf.litTime - dt * 0.5);
+              jellyRig.eyeMesh.scale.setScalar(1.0);
+              state.sanity = Math.max(0, state.sanity - (6.5 + (14 + jf.z) * 0.6) * state.mods.psychicResist * dt);
+              if (state.sanity <= 0) {
+                triggerGameOver('jellyfish', 'แมงกะพรุนตาเดียวเผาผลาญสมองของคุณจากภายใน...');
+                return;
+              }
+            }
+          } else if (jf.phase === 'fleeing') {
+            jf.z -= dt * 6;
+            jf.timer -= dt;
+            jellyRig.root.position.z = jf.z;
+            if (jf.timer <= 0) {
+              state.jellyfish = null;
+              jellyRig.root.visible = false;
+              AudioEngine.setPsychicLevel(0);
+            }
+          }
+        }
+
+        if (state.jellyfish && state.jellyfish.phase === 'front') {
+          const intensity = Math.min(1, (14 + state.jellyfish.z) / 10);
+          psychicOverlay.style.opacity = String(Math.max(0.15, intensity).toFixed(2));
+          AudioEngine.setPsychicLevel(intensity);
+        } else {
+          psychicOverlay.style.opacity = '0';
+          AudioEngine.setPsychicLevel(0);
+        }
+
+        if (state.jellyfish && state.mods.bioSonar) {
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath();
+          ctx.arc(cx + 0.35 * r, cy - 0.35 * r, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (state.oarfish) {
+          const of = state.oarfish;
+          of.timer -= dt;
+          of.x += of.dir * 3.4 * dt;
+          oarfishRig.root.position.set(of.x, of.y, of.z);
+          const oPos = oarfishRig.mesh.geometry.attributes.position;
+          const oBase = oarfishRig.basePos;
+          for (let i = 0; i < oPos.count; i++) {
+            const bx = oBase[i * 3];
+            const bz = oBase[i * 3 + 2];
+            const t = Math.max(0, Math.min(1, (4.5 - bx) / 12.0));
+            oPos.setZ(i, bz + Math.sin(elapsed * 4.5 - t * 6.5) * (0.35 + t * 0.65));
+          }
+          oPos.needsUpdate = true;
+          if (of.timer <= 0) { state.oarfish = null; oarfishRig.root.visible = false; }
+        }
+
+        if (state.crab) {
+          const cb = state.crab;
+          cb.timer -= dt;
+          cb.dmgCd -= dt;
+          crabRig.claws.forEach((c, idx) => { c.rotation.z = Math.sin(elapsed * 9 + idx) * 0.25; });
+          if (cb.dmgCd <= 0) {
+            state.hull = Math.max(0, state.hull - 8 * state.mods.dmgMult);
+            state.shake = Math.max(state.shake, 5);
+            AudioEngine.playHullCreak();
+            cb.dmgCd = 2.4;
+            if (state.hull <= 0) { triggerGameOver('crab', 'ก้ามปูแมงมุมยักษ์บดขยี้กรอบเหล็กจนกระจกแตกทะลัก!'); return; }
+          }
+          if (cb.timer <= 0) { state.crab = null; crabRig.root.visible = false; }
+        }
+
+        if (state.eels) {
+          const el = state.eels;
+          el.timer -= dt;
+          eelsRig.root.position.set(Math.sin(elapsed * 1.4) * 1.8, Math.cos(elapsed * 1.8) * 0.8, -5.8);
+          eelsRig.eels.forEach((eel) => {
+            const ep = eel.mesh.geometry.attributes.position;
+            const eb = eel.basePos;
+            for (let i = 0; i < ep.count; i++) {
+              const bx = eb[i * 3];
+              const bz = eb[i * 3 + 2];
+              const t = Math.max(0, Math.min(1, (1.6 - bx) / 3.6));
+              ep.setZ(i, bz + Math.sin(elapsed * 9 + eel.phase - t * 4.5) * (t * 0.35));
+            }
+            ep.needsUpdate = true;
+          });
+          if (!state.silentMode) {
+            state.power = Math.max(0, state.power - 4.2 * state.mods.powerDrain * dt);
+          }
+          if (lightActive && Math.hypot(state.aimX - 0.5, state.aimY - 0.5) < 0.28) {
+            el.litTime += dt * state.mods.repelSpeed * adrBoost;
+            if (el.litTime >= 1.4) { state.eels = null; eelsRig.root.visible = false; }
+          }
+          if (el.timer <= 0 && state.eels) { state.eels = null; eelsRig.root.visible = false; }
+        }
+
+        if (state.kraken) {
+          const kr = state.kraken;
+          kr.timer -= dt;
+          krakenRig.arms.forEach((a) => {
+            a.joints.forEach((jnt, idx) => {
+              jnt.rotation.z = Math.sin(elapsed * 2.4 + a.phase - idx * 0.45) * 0.14;
+              jnt.rotation.x = Math.cos(elapsed * 2.0 + a.phase - idx * 0.45) * 0.1;
+            });
+          });
+          if (!state.silentMode || lightActive) {
+            kr.anger += dt * 0.9 * state.mods.stealth;
+            state.shake = Math.max(state.shake, 4);
+            if (kr.anger >= 2.6) {
+              state.hull -= 38 * state.mods.dmgMult;
+              state.shake = 18;
+              addGlassCrack(0.5, 0.5);
+              state.kraken = null;
+              krakenRig.root.visible = false;
+              if (state.hull <= 0) { triggerGameOver('kraken', 'หนวดคราเคนยักษ์รัดและบดขยี้แคปซูลจมดิ่งสู่ก้นเหว!'); return; }
+            }
+          }
+          if (kr.timer <= 0 && state.kraken) { state.kraken = null; krakenRig.root.visible = false; }
+        }
+
+        if (state.angler) {
+          const ang = state.angler;
+          ang.timer -= dt;
+          ang.z = Math.min(-4.2, ang.z + dt * 0.85);
+          anglerRig.root.position.set(ang.x, ang.y + Math.sin(elapsed * 2.5) * 0.2, ang.z);
+          anglerRig.root.lookAt(0, 0, 0);
+          anglerRig.root.rotateY(-Math.PI / 2);
+          anglerRig.rod.rotation.z = Math.sin(elapsed * 3) * 0.12;
+          anglerRig.lowerJaw.rotation.z = -0.35 - Math.sin(elapsed * 6) * 0.15;
+          anglerRig.tail.rotation.y = Math.sin(elapsed * 8) * 0.35;
+
+          if (lightActive) {
+            ang.aggro += dt * 1.1;
+            ang.x += (0 - ang.x) * dt * 1.3;
+            ang.y += (0 - ang.y) * dt * 1.3;
+            if (ang.aggro >= 3.4) {
+              state.hull -= 30 * state.mods.dmgMult;
+              state.shake = 16;
+              addGlassCrack(0.5, 0.5);
+              state.angler = null;
+              anglerRig.root.visible = false;
+              if (state.hull <= 0) {
+                triggerGameOver('angler', 'แสงล่อสีฟ้าดับวูบ... ปลาตกเบ็ดห้วงลึกขย้ำแคปซูลทั้งลำ!');
+                return;
+              }
+            }
+          } else {
+            ang.aggro = Math.max(0, ang.aggro - dt * 0.6);
+          }
+
+          if (ang.timer <= 0 && state.angler) {
+            state.angler = null;
+            anglerRig.root.visible = false;
+          }
+        }
+
+        if (state.vampireSquid) {
+          const sq = state.vampireSquid;
+          sq.timer -= dt;
+          sq.z = Math.min(-4.6, sq.z + dt * 1.1);
+          squidRig.root.position.set((sq.nx - 0.5) * 7, (0.5 - sq.ny) * 4.5, sq.z);
+          squidRig.arms.forEach((a) => {
+            a.armPivot.rotation.x = Math.sin(elapsed * 4 + a.phase) * 0.25;
+            a.armPivot.rotation.z = Math.cos(elapsed * 3.5 + a.phase) * 0.2;
+          });
+
+          const hit = lightActive && Math.hypot(state.aimX - sq.nx, state.aimY - sq.ny) < 0.22;
+          if (hit) {
+            sq.litTime += dt * state.mods.repelSpeed;
+            if (sq.litTime >= 1.1) {
+              state.vampireSquid = null;
+              squidRig.root.visible = false;
+            }
+          } else {
+            state.power = Math.max(0, state.power - 3.8 * state.mods.powerDrain * dt);
+            if (state.power <= 0) {
+              triggerGameOver('vampireSquid', 'หมึกผีดูดพลังงานจนดับสนิทและพันธนาการแคปซูลไว้ในความมืด...');
+              return;
+            }
+          }
+
+          if (sq.timer <= 0 && state.vampireSquid) {
+            state.vampireSquid = null;
+            squidRig.root.visible = false;
+          }
+        }
+
+        if (state.leviathan) {
+          const lv = state.leviathan;
+          lv.timer -= dt;
+          lv.progress = 1 - lv.timer / 9.5;
+          lv.sonarDist = 0.22 + Math.abs(lv.progress - 0.5) * 1.1;
+          leviathanRig.root.position.set(-22 + lv.progress * 44, -1.2, -16);
+          leviathanRig.lowerJaw.rotation.z = -0.35 - Math.sin(elapsed * 1.8) * 0.15;
+          const lPos = leviathanRig.bodyMesh.geometry.attributes.position;
+          const lBase = leviathanRig.basePos;
+          for (let i = 0; i < lPos.count; i++) {
+            const bx = lBase[i * 3];
+            const bz = lBase[i * 3 + 2];
+            const t = Math.max(0, Math.min(1, (5.5 - bx) / 32.5));
+            lPos.setZ(i, bz + Math.sin(elapsed * 2.2 - t * 3.8) * (t * t * 2.8));
+          }
+          lPos.needsUpdate = true;
+
+          if (lv.progress > 0.28 && lv.progress < 0.85) {
+            const makingNoise = !state.silentMode || lightActive;
+            if (makingNoise) {
+              lv.anger += dt * 0.85 * state.mods.stealth;
+              state.shake = Math.max(state.shake, 4);
+              if (lv.anger >= 2.2) {
+                triggerGameOver('leviathan', 'คุณส่งเสียงดังและเปิดไฟล่อ... อสูรแห่งห้วงลึกกลืนแคปซูลทั้งลำ!');
+                return;
+              }
+            } else {
+              lv.anger = Math.max(0, lv.anger - dt * 0.4);
+            }
+          }
+
+          if (lv.timer <= 0) {
+            state.leviathan = null;
+            leviathanRig.root.visible = false;
+            showRadio('SURFACE // SHIP RADIO', 'มันว่ายผ่านไปแล้ว... ทำได้ดีมาก รีบลงต่อเลย', false, 4);
+          }
+        }
+
+        updateHud();
+      }
+
+      function renderGlassOverlay() {
+        const w = glassCanvas.width;
+        const h = glassCanvas.height;
+        const ctx = glassCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.weldFlash > 0) {
+          ctx.fillStyle = `rgba(180, 235, 255, ${state.weldFlash * 0.55})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.fillStyle = 'rgba(200, 235, 248, 0.22)';
+        for (const d of state.droplets) {
+          ctx.beginPath();
+          ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (state.fog > 0.02) {
+          ctx.fillStyle = `rgba(155, 190, 205, ${state.fog * 0.78})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        for (let i = 0; i < 120; i++) ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+
+        if (state.cracks.length > 0) {
+          ctx.strokeStyle = 'rgba(225, 245, 255, 0.8)';
+          ctx.lineWidth = 2;
+          for (const c of state.cracks) {
+            ctx.beginPath();
+            ctx.moveTo(c.x1 * w, c.y1 * h);
+            ctx.lineTo(c.x2 * w, c.y2 * h);
+            ctx.stroke();
+          }
+        }
+
+        if (state.jumpscareTimer > 0 && state.jumpscareMonster) {
+          const p = Math.min(1, 1 - state.jumpscareTimer / 2.2);
+          ctx.save();
+          if (state.jumpscareMonster === 'hull') {
+            const waterH = h * Math.min(1, p * 1.12);
+            const wg = ctx.createLinearGradient(0, h - waterH, 0, h);
+            wg.addColorStop(0, 'rgba(8, 38, 48, 0.72)');
+            wg.addColorStop(1, 'rgba(1, 6, 10, 0.96)');
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, h - waterH, w, waterH);
+            ctx.fillStyle = `rgba(220, 20, 20, ${Math.random() < 0.4 ? 0.32 : 0.04})`;
+            ctx.fillRect(0, 0, w, h);
+          } else if (state.jumpscareMonster === 'oxygen') {
+            const rIn = Math.max(2, w * (0.42 - p * 0.42));
+            const grad = ctx.createRadialGradient(w / 2, h / 2, rIn, w / 2, h / 2, w * 0.75);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, `rgba(0,0,0,${Math.min(0.99, 0.45 + p * 0.58)})`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+          } else if (state.jumpscareMonster === 'leviathan') {
+            if (p > 0.75) {
+              ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, (p - 0.75) * 4.5)})`;
+              ctx.fillRect(0, 0, w, h);
+            }
+          } else if (state.jumpscareMonster === 'shark') {
+            ctx.strokeStyle = 'rgba(225, 245, 255, 0.85)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 20; i++) {
+              const a = (i / 20) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(w / 2, h / 2);
+              ctx.lineTo(w / 2 + Math.cos(a) * w * 0.6, h / 2 + Math.sin(a) * h * 0.6);
+              ctx.stroke();
+            }
+            [0.14, 0.28, 0.44].forEach((rad) => {
+              ctx.beginPath();
+              ctx.arc(w / 2, h / 2, Math.min(w, h) * rad, 0, Math.PI * 2);
+              ctx.stroke();
+            });
+            ctx.fillStyle = `rgba(110, 0, 0, ${Math.min(0.65, p * 0.7)})`;
+            ctx.fillRect(0, 0, w, h);
+          } else if (state.jumpscareMonster === 'jellyfish') {
+            if (p > 0.82) {
+              ctx.fillStyle = `rgba(0, 0, 0, ${(p - 0.82) * 6})`;
+              ctx.fillRect(0, 0, w, h);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      function renderSonar() {
+        const w = sonarCanvas.width;
+        const h = sonarCanvas.height;
+        const ctx = sonarCtx;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(cx, cy) - 4;
+
+        ctx.fillStyle = '#020b06';
+        ctx.fillRect(0, 0, w, h);
+
+        if (!state.sonarOn || state.power <= 0) {
+          ctx.strokeStyle = 'rgba(56, 242, 136, 0.15)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.6, 0, Math.PI * 2);
+          ctx.stroke();
+          return;
+        }
+
+        ctx.strokeStyle = 'rgba(56, 242, 136, 0.25)';
+        ctx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach((f) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * f, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy);
+        ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(state.sonarAngle);
+        ctx.strokeStyle = '#38f288';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+        ctx.restore();
+
+        if (state.shark) {
+          const bx = cx + Math.cos(state.shark.sonarAngle) * r * state.shark.sonarDist;
+          const by = cy + Math.sin(state.shark.sonarAngle) * r * state.shark.sonarDist;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(bx, by, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (state.angler) {
+          const bx = cx + Math.cos(state.angler.sonarAngle) * r * state.angler.sonarDist;
+          const by = cy + Math.sin(state.angler.sonarAngle) * r * state.angler.sonarDist;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(bx, by, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (state.leviathan) {
+          const bx = cx + Math.cos(state.leviathan.sonarAngle) * r * state.leviathan.sonarDist;
+          const by = cy + Math.sin(state.leviathan.sonarAngle) * r * state.leviathan.sonarDist;
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+          ctx.beginPath();
+          ctx.arc(bx, by, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        const elapsed = ts * 0.001;
+
+        update(dt, elapsed);
+        if (postMat && renderTarget) {
+          postMat.uniforms.uTime.value = elapsed;
+          const isDead = state.phase === 'gameover' && state.jumpscareTimer > 0;
+          const psychicVal = (state.jellyfish && state.jellyfish.phase === 'front')
+            ? Math.min(1, (14 + state.jellyfish.z) / 10)
+            : (isDead && state.jumpscareMonster === 'jellyfish' ? 1.5 : 0);
+          postMat.uniforms.uPsychic.value = psychicVal;
+          postMat.uniforms.uAberration.value = 0.0022 + (state.shake * 0.001) + (state.scareLevel * 0.004) + (isDead ? 0.015 : 0);
+          postMat.uniforms.uFlash.value = state.lightning * 0.45;
+          renderer.setRenderTarget(renderTarget);
+          renderer.render(scene, camera);
+          renderer.setRenderTarget(null);
+          renderer.render(postScene, postCam);
+        } else {
+          renderer.render(scene, camera);
+        }
+        if (state.power > 0) rearRenderer.render(rearScene, rearCam);
+        renderGlassOverlay();
+        renderSonar();
+
+        animId = requestAnimationFrame(loop);
+      }
+
+      window.onload = () => {
+        initThree();
+        resizeAll();
+        syncControlButtons();
+        updateHud();
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
